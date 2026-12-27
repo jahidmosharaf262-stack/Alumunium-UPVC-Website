@@ -283,6 +283,7 @@ a.top-info:hover { text-decoration: underline; }
   .wrap-w .grid li { width: auto; grid-row: span calc(40 / var(--r) + 2); padding-bottom: 8px; } .wrap-w .grid :is(a, img, .drawing) { height: 100%; } .wrap-w .grid :is(img, .drawing) { aspect-ratio: auto; }
   .prose .btns .btn, .thanks .btns .btn { flex: 1 1 100%; } .foot nav li { padding: 0; } .foot nav a { display: block; padding: 9px 0; }
   .sheet { padding-inline: 14px; } .to-top { bottom: 74px; right: 12px; width: 44px; height: 44px; }
+  html { scroll-padding-bottom: 76px; }
   .tabs, .wa-pill { display: none; } .float { position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: 1fr 1fr; padding-bottom: env(safe-area-inset-bottom); background: var(--color-whatsapp); } .float a { display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; text-decoration: none; font: 700 1.16rem/1 var(--head); }
   .float-call { background: var(--color-accent); color: var(--on-accent); } .float-wa { background: var(--color-whatsapp); color: var(--on-whatsapp); }
 }
