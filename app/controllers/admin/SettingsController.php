@@ -5,7 +5,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\AdminController as A;
 use App\Core\Database as DB;
-use App\Core\{Colour, Config, Fields, Fonts, HttpError, Session};
+use App\Core\{Colour, Config, Fields, Fonts, HttpError, Lang, Session};
 use App\Models\{Mailer, Settings};
 
 /** Settings, Appearance and SEO. Admin users only. */
@@ -112,6 +112,8 @@ final class SettingsController
                 } elseif (isset($_POST['smtp_pass_clear'])) {
                     $save['smtp_pass'] = '';
                 }
+                $shown = array_flip(Lang::SETTINGS);
+                Lang::carry(array_map([Settings::class, 'get'], array_combine(Lang::SETTINGS, Lang::SETTINGS)), array_intersect_key($save, $shown));
                 Settings::setMany($save);
                 activity('Changed settings');
                 A::saved('Settings saved. The website is up to date.', '/admin/settings');
@@ -196,6 +198,7 @@ final class SettingsController
                 [$new, $e] = Fields::read(self::SEO, $_POST);
                 if (!$e) {
                     DB::update($t, $new + ['updated_at' => now()], (int) $id);
+                    Lang::carry(array_intersect_key($row, $new), $new);
                     activity('Changed SEO: ' . $row['title']);
                     A::saved('Saved.', '/admin/seo');
                 }

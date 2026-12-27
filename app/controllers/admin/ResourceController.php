@@ -5,7 +5,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\{AdminController as A, PublicController};
 use App\Core\Database as DB;
-use App\Core\{Fields, HttpError, Session};
+use App\Core\{Fields, HttpError, Lang, Session};
 use App\Models\{Pages};
 
 /** List, add, edit, order, preview and delete for everything described in config/resources.php. */
@@ -133,6 +133,7 @@ final class ResourceController
         }
         if ($id) {
             DB::update($this->table, $row, $id);
+            Lang::carry(array_intersect_key($old, $v), $v);
             if (isset($v['slug'], $old['slug']) && $v['slug'] !== $old['slug']) {
                 Pages::moved($old['slug'], $v['slug']);
             }

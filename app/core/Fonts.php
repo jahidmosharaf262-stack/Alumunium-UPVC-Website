@@ -17,6 +17,9 @@ final class Fonts
         'abel' => ['Abel (narrow and light)', 'Abel', 'Abel', 'Abel', 100, 400, [[86, 94], [86, 94]], '1'],
     ];
 
+    // Arabic letters are not in the fonts above, so the Arabic pages have their own font.
+    private const ARABIC = ['', 'Cairo', 'Cairo', 'Cairo:wght@400..700', 95, 700, [[100, 100], [100, 100]], '.8'];
+
     /** @return array<string,string> */
     public static function options(): array
     {
@@ -25,7 +28,7 @@ final class Fonts
 
     private static function set(?string $key = null): array
     {
-        return self::SETS[$key ?? Settings::get('font_set')] ?? self::SETS['montserrat'];
+        return Lang::ar() ? self::ARABIC : self::SETS[$key ?? Settings::get('font_set')] ?? self::SETS['montserrat'];
     }
 
     public static function url(?string $key = null): string

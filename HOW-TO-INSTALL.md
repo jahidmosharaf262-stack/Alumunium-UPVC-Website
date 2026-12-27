@@ -118,6 +118,7 @@ Log in at `/admin`. Press **Save** after each change.
 | Photos in the gallery | Gallery |
 | About, Contact and Privacy pages | Pages |
 | The menu | Menus |
+| The words of the Arabic website | Arabic text |
 | Customer messages and bookings | Enquiries, Appointments |
 | Titles and descriptions in Google | SEO |
 | Give another person a login | Users |

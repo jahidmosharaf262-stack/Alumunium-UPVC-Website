@@ -77,6 +77,7 @@ final class Kernel
             (new AdminController())->handle(substr($path, 6), $method);
             return;
         }
+        $path = Lang::start($path);
         if (Settings::get('maintenance') === '1' && !Auth::peek()) {
             header('Retry-After: 3600');
             throw new HttpError('', 503);

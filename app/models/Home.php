@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database as DB;
+use App\Core\Lang;
 
 /** The sections of the home page and the boxes admin shows for each one. */
 final class Home
@@ -57,7 +58,7 @@ final class Home
         if (self::$rows === null) {
             self::$rows = [];
             foreach (DB::all('SELECT * FROM home_sections ORDER BY sort, id') as $r) {
-                $r['data'] = json_list($r['data']);
+                $r['data'] = Lang::row(json_list($r['data']));
                 self::$rows[$r['skey']] = $r;
             }
         }

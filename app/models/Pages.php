@@ -4,15 +4,17 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database as DB;
+use App\Core\Lang;
 
 final class Pages
 {
     /** Addresses that belong to the program itself. */
-    public const RESERVED = ['admin', 'install', 'assets', 'uploads', 'app', 'enquiry', 'appointment', 'thank-you', 'search', 'sitemap-xml', 'robots-txt', 'index-php'];
+    public const RESERVED = ['admin', 'install', 'assets', 'uploads', 'app', 'enquiry', 'appointment', 'thank-you', 'search', 'sitemap-xml', 'robots-txt', 'index-php', 'ar'];
 
     public static function bySlug(string $slug): ?array
     {
-        return DB::one("SELECT * FROM pages WHERE slug=? AND status='published' AND deleted_at IS NULL", [$slug]);
+        $p = DB::one("SELECT * FROM pages WHERE slug=? AND status='published' AND deleted_at IS NULL", [$slug]);
+        return $p ? Lang::row($p) : null;
     }
 
     public static function byTemplate(string $template): ?array

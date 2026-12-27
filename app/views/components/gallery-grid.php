@@ -4,7 +4,7 @@ use App\Models\Media;
 $sizes ??= '(max-width: 700px) 60vw, 400px';
 // --r is the shape of the photo (width / height), so every photo is shown whole and each row has one height.
 $photos = [];
-foreach ($items as $i) {
+foreach (App\Core\Lang::rows($items) as $i) {
     if ($m = Media::get((int) $i['media_id'])) { $photos[] = [$i, $m, round($m['width'] / max(1, $m['height']), 4)]; }
 }
 // --p is the share of the row a photo gets when a phone shows them in pairs. With an odd number the first one stands alone.
