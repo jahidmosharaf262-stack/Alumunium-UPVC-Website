@@ -198,7 +198,7 @@ return [
   'related' => ['glass-partition-doha-qatar', 'aluminium-glass-doors-doha-qatar', 'maintenance-services-doha-qatar'],
 ],
 [
-  'group' => 'Maintenance & Other Works', 'slug' => 'maintenance-services-doha-qatar', 'title' => 'Maintenance & Other Works', 'menu_label' => '',
+  'group' => 'Maintenance', 'slug' => 'maintenance-services-doha-qatar', 'title' => 'Maintenance & Other Works', 'menu_label' => '',
   'heading' => 'Maintenance and Other Works in Doha, Qatar', 'drawing' => 'maintenance', 'images' => 'other',
   'card_text' => 'Repairs, painting, gypsum, tiles, iron work and complete rooms, with 24/7 emergency help.',
   'seo_title' => 'Maintenance Services in Doha, Qatar | 24/7 Repairs',

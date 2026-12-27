@@ -169,6 +169,7 @@ return [
   'Doors & Windows' => 'الأبواب والنوافذ',
   'Kitchen' => 'المطابخ',
   'Glass' => 'الزجاج',
+  'Maintenance' => 'الصيانة',
   'Maintenance & Other Works' => 'الصيانة وأعمال أخرى',
   'Kitchens' => 'المطابخ',
   'UPVC' => 'UPVC',
