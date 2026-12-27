@@ -11,10 +11,11 @@ $level ??= 'h2';
 $id = static fn(string $n) => "$form-$n";
 $val = static fn(string $n) => e($old[$n] ?? '');
 $sel = (int) ($old['service'] ?? $selected);
-$field = static function (string $n, string $label, string $control, bool $req = false, string $class = '') use ($id, $err): void {
+$icons = ['name' => 'user', 'phone' => 'phone', 'location' => 'pin', 'service' => 'tools', 'date' => 'calendar', 'time' => 'clock', 'message' => 'chat'];
+$field = static function (string $n, string $label, string $control, bool $req = false, string $class = '') use ($id, $err, $icons): void {
     $bad = $err[$n] ?? '';
     echo '<div class="field ' . $class . ($bad ? ' bad' : '') . '"><label for="' . $id($n) . '">' . $label . ($req ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="opt">(optional)</span>') . '</label>'
-        . str_replace('%', ' id="' . $id($n) . '" name="' . $n . '"' . ($req ? ' required' : '') . ' aria-describedby="' . $id($n) . '-e"' . ($bad ? ' aria-invalid="true"' : ''), $control)
+        . '<span class="ctl">' . icon($icons[$n], 20) . implode(' id="' . $id($n) . '" name="' . $n . '"' . ($req ? ' required' : '') . ' aria-describedby="' . $id($n) . '-e"' . ($bad ? ' aria-invalid="true"' : ''), explode('%', $control, 2)) . '</span>'
         . '<p class="err" id="' . $id($n) . '-e">' . e($bad) . '</p></div>';
 };
 $options = '<option value="">Please choose</option>';
@@ -47,6 +48,6 @@ foreach (Services::live() as $s) {
     }
   ?>
   </div>
-  <button class="btn btn-send" type="submit"><?= $form === 'appointment' ? 'Request appointment' : ($form === 'short' ? 'Send' : 'Send my request') ?></button>
+  <button class="btn btn-send" type="submit"><?= $form === 'appointment' ? 'Request appointment' : ($form === 'short' ? 'Send' : 'Send my request') ?> <?= icon('arrow', 20) ?></button>
   <p class="form-note">We use your details only to answer you. <a href="/privacy-policy">Privacy policy</a></p>
 </form>

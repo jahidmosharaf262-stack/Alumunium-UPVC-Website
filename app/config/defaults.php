@@ -16,7 +16,6 @@ return [
     'instagram' => 'https://www.instagram.com/qatar_glass_____/',
     'map_url' => 'https://www.google.com/maps?ll=25.2854,51.5310&z=11&output=embed',
     'footer_text' => 'Custom aluminium kitchens, doors and windows, UPVC, glass partitions and shower glass. Made, installed and repaired in all areas of Qatar.',
-    'footer_form' => 'Request Free Quotation',
     'notify_email' => 'shipondoha45@gmail.com',
     'mail_from' => '',
     'smtp_host' => '',

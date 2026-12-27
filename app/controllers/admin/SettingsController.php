@@ -24,7 +24,6 @@ final class SettingsController
             'strip_text' => ['text', 'Text in the blue strip at the top of every page', ['max' => 90, 'hint' => 'One short line. Leave empty to hide the strip.']],
             'emergency_text' => ['text', 'Emergency line text', ['max' => 80, 'hint' => 'Shown in the footer, in front of your phone number.']],
             'footer_text' => ['textarea', 'Short text in the footer', ['max' => 400]],
-            'footer_form' => ['text', 'Heading of the small form in the footer', ['max' => 80]],
         ],
         'Social links and map' => [
             'facebook' => ['text', 'Facebook link', ['max' => 255]],
