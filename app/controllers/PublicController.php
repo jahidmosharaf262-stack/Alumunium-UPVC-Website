@@ -1,0 +1,139 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Database as DB;
+use App\Core\{HttpError, Session, View};
+use App\Models\{Home, Pages, Search, Services, Settings};
+
+final class PublicController
+{
+    public function handle(string $path): void
+    {
+        $slug = ltrim($path, '/');
+        match ($slug) {
+            'sitemap.xml' => $this->sitemap(),
+            'robots.txt' => $this->robots(),
+            'thank-you' => $this->thanks(),
+            'search' => $this->search(),
+            default => $this->page($slug),
+        };
+    }
+
+    private function page(string $slug): void
+    {
+        $page = Pages::bySlug($slug);
+        if ($page) {
+            echo self::renderPage($page);
+            return;
+        }
+        $service = Services::bySlug($slug);
+        if ($service) {
+            echo self::renderService($service);
+            return;
+        }
+        $to = DB::val('SELECT to_path FROM redirects WHERE from_path=?', ['/' . $slug]);
+        if ($to) {
+            redirect((string) $to, 301);
+        }
+        throw new HttpError('', 404);
+    }
+
+    public static function renderPage(array $p, bool $preview = false): string
+    {
+        $home = $p['template'] === 'home';
+        $title = $p['heading'] !== '' ? $p['heading'] : $p['title'];
+        $data = ['page' => $p, 'crumbs' => $home ? [] : [[$p['title'], '/' . $p['slug']]], 'title' => $title];
+        $body = View::make('pages/' . $p['template'], $data);
+        return self::layout($body, [
+            'title' => $p['seo_title'] ?: $p['title'] . ' | ' . setting('business_name'),
+            'description' => $p['seo_description'] ?: $p['intro'],
+            'path' => '/' . $p['slug'],
+            'image_id' => (int) $p['seo_image_id'] ?: (int) $p['image_id'],
+            'noindex' => $preview || $p['noindex'],
+            'schema' => array_filter([in_array($p['template'], ['home', 'contact'], true) ? self::business() : null, $home ? null : self::breadcrumb($data['crumbs'])]),
+        ]);
+    }
+
+    public static function renderService(array $s, bool $preview = false): string
+    {
+        $crumbs = [[$s['title'], '/' . $s['slug']]];
+        $body = View::make('pages/service', ['s' => $s, 'crumbs' => $crumbs, 'title' => $s['heading'] ?: $s['title']]);
+        return self::layout($body, [
+            'title' => $s['seo_title'] ?: $s['title'] . ' in Doha, Qatar',
+            'description' => $s['seo_description'] ?: $s['card_text'],
+            'path' => '/' . $s['slug'],
+            'image_id' => (int) $s['seo_image_id'] ?: (int) $s['image_id'],
+            'noindex' => $preview || $s['noindex'],
+            'service' => $s['title'],
+            'schema' => [[
+                '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['seo_description'] ?: $s['card_text'], 'url' => abs_url('/' . $s['slug']),
+                'areaServed' => ['@type' => 'Country', 'name' => 'Qatar'],
+                'provider' => ['@type' => 'LocalBusiness', '@id' => abs_url('/') . '#business', 'name' => setting('business_name'), 'telephone' => '+' . phone_digits(setting('phone')), 'address' => self::address()],
+            ], self::breadcrumb($crumbs)],
+        ]);
+    }
+
+    public static function layout(string $body, array $meta): string
+    {
+        return View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '']]);
+    }
+
+    private static function address(): array
+    {
+        return ['@type' => 'PostalAddress', 'addressLocality' => 'Doha', 'addressCountry' => 'QA'];
+    }
+
+    private static function business(): array
+    {
+        return array_filter([
+            '@context' => 'https://schema.org', '@type' => 'LocalBusiness', '@id' => abs_url('/') . '#business', 'name' => setting('business_name'), 'url' => abs_url('/'),
+            'telephone' => '+' . phone_digits(setting('phone')), 'email' => setting('email'), 'image' => share_image(0), 'address' => self::address(),
+            'areaServed' => ['@type' => 'Country', 'name' => 'Qatar'],
+            'openingHoursSpecification' => ['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 'opens' => '00:00', 'closes' => '23:59'],
+            'sameAs' => array_values(array_filter([setting('facebook'), setting('instagram')])),
+        ]);
+    }
+
+    private static function breadcrumb(array $crumbs): array
+    {
+        $items = [];
+        foreach ([['Home', '/'], ...$crumbs] as $i => [$name, $url]) {
+            $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => abs_url($url)];
+        }
+        return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
+    }
+
+    private function thanks(): void
+    {
+        header('X-Robots-Tag: noindex');
+        $t = Session::exists() ? Session::get('thanks') : null;
+        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => 'Thank You | ' . setting('business_name'), 'description' => 'We have received your request.', 'path' => '/thank-you', 'noindex' => true]);
+    }
+
+    private function search(): void
+    {
+        header('X-Robots-Tag: noindex');
+        $q = is_string($_GET['q'] ?? null) ? trim(mb_substr(mb_scrub($_GET['q']), 0, 80)) : '';
+        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => 'Search | ' . setting('business_name'), 'description' => 'Search the website.', 'path' => '/search', 'noindex' => true]);
+    }
+
+    private function sitemap(): void
+    {
+        header('Content-Type: application/xml; charset=utf-8');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach (['pages', 'services'] as $t) {
+            foreach (DB::all("SELECT slug, updated_at FROM $t WHERE status='published' AND deleted_at IS NULL AND noindex=0 ORDER BY sort, id") as $r) {
+                echo '  <url><loc>' . e(abs_url('/' . $r['slug'])) . '</loc><lastmod>' . date('Y-m-d', (int) strtotime($r['updated_at'])) . "</lastmod></url>\n";
+            }
+        }
+        echo '</urlset>';
+    }
+
+    private function robots(): void
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+        echo "User-agent: *\nAllow: /\n\nSitemap: " . abs_url('/sitemap.xml') . "\n";
+    }
+}

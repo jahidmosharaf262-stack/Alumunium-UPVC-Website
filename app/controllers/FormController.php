@@ -1,0 +1,105 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Database as DB;
+use App\Core\{Csrf, HttpError, Session};
+use App\Models\{Mailer, Services};
+
+/** Receives the three public forms. The request is saved first; email comes after and may fail safely. */
+final class FormController
+{
+    private const LIMIT = 6;      // forms
+    private const MINUTES = 15;
+
+    public function handle(string $path): void
+    {
+        match ($path) {
+            '/enquiry' => $this->receive(false),
+            '/appointment' => $this->receive(true),
+            default => throw new HttpError('', 404),
+        };
+    }
+
+    private function receive(bool $appointment): void
+    {
+        $in = static fn(string $k, int $max) => mb_substr(trim((string) preg_replace('/[^\P{C}\n]+/u', '', str_replace("\r", '', is_string($_POST[$k] ?? null) ? $_POST[$k] : ''))), 0, $max);
+        $form = $appointment ? 'appointment' : ($in('form', 10) === 'short' ? 'short' : 'enquiry');
+        $from = $in('from', 200);
+        $from = preg_match('~^/(?![/\\\\])[\w\-/]*$~', $from) ? $from : '/';
+        $v = ['name' => $in('name', 120), 'phone' => $in('phone', 40), 'location' => $in('location', 190), 'service' => $in('service', 10),
+            'message' => $in('message', 3000), 'date' => $in('date', 10), 'time' => $in('time', 20)];
+        $errors = [];
+
+        // A person never sees this box. Programs fill it in, so we quietly do nothing.
+        if ($in('website', 50) !== '') {
+            redirect('/thank-you');
+        }
+        if (!Csrf::valid()) {
+            $errors['form'] = 'The page was open for a long time. Your details are still here. Please press the button once more.';
+        }
+        if (mb_strlen($v['name']) < 2) {
+            $errors['name'] = 'Please enter your name.';
+        }
+        $digits = strlen(phone_digits($v['phone']));
+        if ($digits < 7 || $digits > 15 || preg_match('/[^\d\s+().\-]/', $v['phone'])) {
+            $errors['phone'] = 'Please enter a correct contact number, for example 7052 0350.';
+        }
+        $service = $v['service'] !== '' ? Services::liveById((int) $v['service']) : null;
+        if ($appointment) {
+            if ($v['location'] === '') {
+                $errors['location'] = 'Please enter the location of the work.';
+            }
+            if (!$service) {
+                $errors['service'] = 'Please choose a service.';
+            }
+            $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $v['date']);
+            if (!$d || $d->format('Y-m-d') !== $v['date']) {
+                $errors['date'] = 'Please choose a date.';
+            } elseif ($v['date'] < date('Y-m-d')) {
+                $errors['date'] = 'This date has passed. Please choose today or a later day.';
+            } elseif ($d > new \DateTimeImmutable('+1 year')) {
+                $errors['date'] = 'Please choose a date within the next 12 months.';
+            }
+            if ($v['time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v['time'])) {
+                $errors['time'] = 'Please choose a correct time.';
+            }
+        }
+        if (!$errors) {
+            $since = date('Y-m-d H:i:s', time() - self::MINUTES * 60);
+            DB::run('DELETE FROM rate_limits WHERE created_at<?', [date('Y-m-d H:i:s', time() - 86400)]);
+            if ((int) DB::val("SELECT COUNT(*) FROM rate_limits WHERE bucket='form' AND ip_hash=? AND created_at>?", [ip_hash(), $since]) >= self::LIMIT) {
+                $errors['form'] = 'You have sent several requests already. Please wait 15 minutes, or call us or use WhatsApp now.';
+            }
+        }
+        if ($errors) {
+            Session::set('form_state', ['form' => $form, 'errors' => $errors, 'old' => $v]);
+            redirect($from . '#form-' . $form);
+        }
+
+        DB::insert('rate_limits', ['bucket' => 'form', 'ip_hash' => ip_hash(), 'created_at' => now()]);
+        $name = $service['title'] ?? '';
+        $row = ['name' => $v['name'], 'phone' => $v['phone'], 'location' => $v['location'], 'service_id' => $service['id'] ?? null, 'service_name' => $name,
+            'message' => $v['message'], 'source_url' => $from, 'created_at' => now()];
+        $table = $appointment ? 'appointments' : 'enquiries';
+        $id = DB::insert($table, $row + ($appointment ? ['preferred_date' => $v['date'], 'preferred_time' => $v['time']] : ['form' => $form]));
+
+        $lines = array_filter([
+            'Name' => $v['name'], 'Contact number' => $v['phone'], 'Location' => $v['location'], ($appointment ? 'Service' : 'Work type') => $name,
+            'Preferred date' => $appointment ? date('l j F Y', (int) strtotime($v['date'])) : '', 'Preferred time' => $appointment && $v['time'] !== '' ? date('g:i a', (int) strtotime($v['time'])) : '',
+            'Message' => $v['message'],
+        ], static fn($x) => $x !== '');
+        $text = implode("\n", array_map(static fn($k, $x) => "$k: $x", array_keys($lines), $lines));
+        $wa = '*' . ($appointment ? 'Appointment request' : 'Quotation request') . "*\n" . implode("\n", array_map(static fn($k, $x) => "*$k:* $x", array_keys($lines), $lines));
+        Session::set('thanks', ['type' => $form, 'name' => $v['name'], 'whatsapp' => $wa]);
+
+        $subject = ($appointment ? 'New appointment request' : 'New enquiry') . ' from ' . $v['name'] . ($name !== '' ? " - $name" : '');
+        $body = "$subject\n\n$text\n\nSent from: " . abs_url($from) . "\nTime: " . date('j M Y, g:i a') . "\n\nOpen it in admin: " . abs_url('/admin/' . ($appointment ? 'appointments' : 'enquiries') . '/view/' . $id);
+        session_write_close();
+        if (Mailer::send(setting('notify_email'), $subject, $body)) {
+            DB::update($table, ['email_sent' => 1], $id);
+        }
+        redirect('/thank-you');
+    }
+}

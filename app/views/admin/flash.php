@@ -1,0 +1,1 @@
+<?php if ($f = App\Core\Session::pull('flash')): ?><p class="msg msg-<?= $f['type'] === 'ok' ? 'ok' : 'error' ?>" role="<?= $f['type'] === 'ok' ? 'status' : 'alert' ?>"><?= e($f['message']) ?></p><?php endif ?>

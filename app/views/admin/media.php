@@ -1,0 +1,6 @@
+<?php use App\Models\Media; ?><h1>Media library</h1><p class="help">All pictures of the website. Click a picture to describe, replace or delete it.</p>
+<?= App\Core\View::make('admin/uploader', ['url' => '/admin/media/upload']) ?>
+<form class="row" method="get"><label class="sr" for="q">Search</label><input id="q" type="search" name="q" value="<?= e($q) ?>" placeholder="Search by name or description"><button class="b">Search</button></form>
+<?php if (!$rows): ?><p class="panel empty"><?= $q !== '' ? 'No picture matches this search.' : 'No pictures yet.' ?></p><?php endif ?>
+<ul class="tiles"><?php foreach ($rows as $m): ?><li><a href="/admin/media/edit/<?= (int) $m['id'] ?>"><img src="<?= e(Media::thumb($m)) ?>" alt="" loading="lazy"><span><?= e($m['alt'] ?: $m['original_name']) ?></span></a></li><?php endforeach ?></ul>
+<?php if ($pages > 1): ?><nav class="row pager" aria-label="Pages"><?php if ($page > 1): ?><a class="b" href="?<?= e(http_build_query(['q' => $q, 'page' => $page - 1])) ?>">Newer</a><?php endif ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if ($page < $pages): ?><a class="b" href="?<?= e(http_build_query(['q' => $q, 'page' => $page + 1])) ?>">Older</a><?php endif ?></nav><?php endif ?>

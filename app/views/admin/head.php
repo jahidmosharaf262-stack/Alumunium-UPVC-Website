@@ -1,0 +1,2 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title><?= e($title) ?> | Admin</title>
+<link rel="icon" href="/assets/img/favicon.png" type="image/png"><style><?= App\Core\Colour::css() . App\Core\Fonts::css() ?></style><link rel="stylesheet" href="<?= e(App\Core\Fonts::url()) ?>"><link rel="stylesheet" href="<?= asset('css/admin.css') ?>"><script src="<?= asset('js/admin.js') ?>" defer></script></head>

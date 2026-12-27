@@ -1,0 +1,21 @@
+# Private or made on each computer: never share these
+LOCAL-LOGIN.txt
+app/storage/**
+!app/storage/*/
+!app/storage/*/.keep
+public_html/uploads/*
+!public_html/uploads/.htaccess
+local/run/
+*.zip
+*.sql
+*.sql.gz
+*.log
+.env*
+
+# Working files that are not part of the website
+reference/
+photos-left-out.jpg
+/Alumunium UPVC Website/
+__pycache__/
+Thumbs.db
+desktop.ini

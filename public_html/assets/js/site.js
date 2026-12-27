@@ -1,0 +1,123 @@
+'use strict';
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // Menu
+  const nav = $('#nav'), burger = $('.burger'), sub = $('.sub-btn');
+  const openNav = (on) => { if (on) nav.style.setProperty('--nav-top', `${Math.round($('.top').getBoundingClientRect().bottom)}px`); nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : ''; };
+  const openSub = (on) => sub?.setAttribute('aria-expanded', on);
+  burger?.addEventListener('click', () => openNav(!nav.classList.contains('open')));
+  sub?.addEventListener('click', () => openSub(sub.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (e) => { if (sub && !e.target.closest('.has-sub') && !nav.classList.contains('open')) openSub(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (sub?.getAttribute('aria-expanded') === 'true') { openSub(false); sub.focus(); } else if (nav?.classList.contains('open')) { openNav(false); burger.focus(); }
+  });
+  $('.has-sub')?.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && !nav.classList.contains('open')) openSub(false); });
+  matchMedia('(min-width: 961px)').addEventListener('change', () => { openNav(false); openSub(false); });
+
+  // Search box in the header. Without JavaScript the icon opens the search page.
+  const find = $('#find'), findB = $('.find-btn');
+  if (find) {
+    const openFind = (on) => { if (on) { openNav(false); openSub(false); } find.hidden = !on; findB.setAttribute('aria-expanded', on); if (on) $('input', find).focus(); };
+    findB.setAttribute('role', 'button'); findB.setAttribute('aria-expanded', 'false');
+    findB.addEventListener('click', (e) => { e.preventDefault(); openFind(find.hidden); });
+    findB.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); openFind(find.hidden); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !find.hidden) { openFind(false); findB.focus(); } });
+    document.addEventListener('click', (e) => { if (!find.hidden && !e.target.closest('.find, .find-btn')) openFind(false); });
+  }
+
+  // Back to top
+  const up = $('.to-top');
+  if (up) {
+    const state = () => { up.hidden = scrollY < 500; };
+    addEventListener('scroll', state, { passive: true }); state();
+    up.addEventListener('click', () => { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('.logo').focus({ preventScroll: true }); });
+  }
+
+  // Hero slider: moves on by itself, waits while someone is on the text or a button, swipe on phones
+  for (const box of $$('[data-slider]')) {
+    const slides = $$('.slide', box);
+    let at = 0, timer, x = null;
+    const show = (n) => {
+      at = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { s.classList.toggle('on', i === at); s.inert = i !== at; });
+    };
+    const run = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !box.matches(':focus-within') && !$('.slide.on .slide-text:hover', box)) show(at + 1); }, 5000); };
+    box.addEventListener('pointerdown', (e) => { x = e.pointerType === 'touch' ? e.clientX : null; });
+    box.addEventListener('pointerup', (e) => { if (x !== null && Math.abs(e.clientX - x) > 60) { show(at + (e.clientX < x ? 1 : -1)); run(); } x = null; });
+    run();
+  }
+
+  // Rows of cards that move sideways
+  for (const box of $$('[data-row]')) {
+    const row = $('.row', box), back = $('[data-back]', box), more = $('[data-more]', box);
+    const step = (n) => row.scrollBy({ left: n * (row.children[1] ? row.children[1].offsetLeft - row.children[0].offsetLeft : row.clientWidth), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const state = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      box.classList.toggle('still', max < 4);
+      back.disabled = row.scrollLeft < 4; more.disabled = row.scrollLeft > max - 4;
+    };
+    back.addEventListener('click', () => step(-1)); more.addEventListener('click', () => step(1));
+    row.addEventListener('scroll', state, { passive: true });
+    new ResizeObserver(state).observe(row);
+  }
+
+  // Forms: the server checks everything again
+  const problem = (f) => {
+    const v = f.value.trim();
+    if (f.required && !v) return { name: 'Please enter your name.', phone: 'Please enter your contact number.', location: 'Please enter the location of the work.', service: 'Please choose a service.', date: 'Please choose a date.' }[f.name] || 'Please fill in this box.';
+    if (f.name === 'name' && v.length < 2) return 'Please enter your name.';
+    if (f.name === 'phone') { const d = v.replace(/\D/g, '').length; if (d < 7 || d > 15 || /[^\d\s+().-]/.test(v)) return 'Please enter a correct contact number, for example 7052 0350.'; }
+    if (f.name === 'date' && f.min && v < f.min) return 'This date has passed. Please choose today or a later day.';
+    if (f.name === 'date' && f.max && v > f.max) return 'Please choose a date within the next 12 months.';
+    return '';
+  };
+  const check = (f) => {
+    const m = problem(f), box = f.closest('.field');
+    box.classList.toggle('bad', !!m); $('.err', box).textContent = m;
+    m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid');
+    return !m;
+  };
+  for (const form of $$('form.form')) {
+    const fields = $$('.field input, .field select, .field textarea', form);
+    fields.forEach((f) => f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', () => { if (f.closest('.bad')) check(f); }));
+    form.addEventListener('submit', (e) => {
+      const wrong = fields.filter((f) => !check(f));
+      $('.form-err', form).textContent = wrong.length ? 'Please check the boxes marked in red.' : '';
+      if (wrong.length) { e.preventDefault(); wrong[0].focus(); return; }
+      const b = $('button[type=submit]', form); setTimeout(() => { b.disabled = true; b.textContent = 'Sending…'; });
+    });
+    if ($('.bad', form)) $('.bad input, .bad select, .bad textarea', form).focus();
+  }
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+
+  // Gallery filter
+  const filters = $$('[data-filter]');
+  filters.forEach((b) => b.addEventListener('click', () => {
+    filters.forEach((x) => x.setAttribute('aria-pressed', x === b));
+    let n = 0;
+    $$('.grid [data-cat]').forEach((li) => { li.hidden = b.dataset.filter !== '' && li.dataset.cat !== b.dataset.filter; if (!li.hidden && li.querySelector('a')) n++; });
+    $('[data-filter-status]').textContent = `${b.textContent}: ${n} ${n === 1 ? 'photo' : 'photos'}`;
+  }));
+
+  // Lightbox
+  if ($('[data-lightbox] a')) {
+    const d = document.createElement('dialog');
+    d.className = 'lightbox'; d.setAttribute('aria-label', 'Photo');
+    const svg = (p) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg>`;
+    d.innerHTML = `<img alt=""><p aria-live="polite"></p><button type="button" class="lb-p" aria-label="Previous photo">${svg('M15 5l-7 7 7 7')}</button><button type="button" class="lb-n" aria-label="Next photo">${svg('M9 5l7 7-7 7')}</button><button type="button" class="lb-x" aria-label="Close">${svg('M6 6l12 12M18 6L6 18')}</button>`;
+    document.body.append(d);
+    let list = [], at = 0;
+    const show = (n) => { at = (n + list.length) % list.length; const a = list[at]; $('img', d).src = a.href; $('img', d).alt = $('img', a).alt; $('p', d).textContent = [a.dataset.caption, `${at + 1} of ${list.length}`].filter(Boolean).join(', '); };
+    $$('[data-lightbox]').forEach((ul) => ul.addEventListener('click', (e) => {
+      const a = e.target.closest('a'); if (!a) return;
+      e.preventDefault(); list = $$('li:not([hidden]) a', ul); show(list.indexOf(a)); d.showModal();
+    }));
+    $('.lb-p', d).onclick = () => show(at - 1); $('.lb-n', d).onclick = () => show(at + 1); $('.lb-x', d).onclick = () => d.close();
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+    d.addEventListener('close', () => list[at]?.focus());
+  }
+}

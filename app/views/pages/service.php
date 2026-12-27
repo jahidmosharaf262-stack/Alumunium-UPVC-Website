@@ -1,0 +1,30 @@
+<?php
+use App\Models\{Home, Media, Pages, Services};
+/** @var array $s */
+$works = json_list($s['works']);
+$benefits = json_list($s['benefits']);
+$faq = json_list($s['faq']);
+$photos = array_values(array_filter(array_map('intval', json_list($s['gallery'])), static fn($i) => $i && Media::get($i)));
+$names = $photos ? array_column(\App\Core\Database::all('SELECT media_id, caption FROM gallery_items WHERE deleted_at IS NULL AND media_id IN (' . implode(',', $photos) . ')'), 'caption', 'media_id') : [];
+$related = Services::pick(json_list($s['related']));
+$steps = Home::data('steps');
+$main = $s['image_id'] ? Media::get((int) $s['image_id']) : null;
+component('banner', ['title' => $title, 'crumbs' => $crumbs]) ?>
+<div class="sec"><div class="wrap side-by">
+  <div class="sheet">
+    <h2 class="bar"><?= e($s['card_text'] ?: $s['title']) ?></h2>
+    <div class="sheet-pic<?= $main && $main['height'] > $main['width'] ? ' tall' : '' ?>"><?= picture((int) $s['image_id'], $s['title'], $s['drawing'], '(max-width: 900px) 100vw, 820px', true) ?></div>
+    <div class="prose"><?= $s['intro'] ?></div>
+    <?php if ($works): ?><h2 class="bar">What we do</h2><ul class="ticks"><?php foreach ($works as $w): ?><li><?= icon('check', 20) ?><span><?= e($w) ?></span></li><?php endforeach ?></ul><?php endif ?>
+    <?php if ($benefits): ?><h2 class="bar">Benefits</h2><dl class="bens"><?php foreach ($benefits as $b): ?><div><dt><?= e($b['title'] ?? '') ?></dt><dd><?= e($b['text'] ?? '') ?></dd></div><?php endforeach ?></dl><?php endif ?>
+    <h2 class="bar">Photos of this service</h2>
+    <?php if ($photos): component('gallery-grid', ['items' => array_map(static fn($i) => ['media_id' => $i, 'caption' => $names[$i] ?? '', 'alt' => ''], $photos)]);
+    else: ?><p>Photos coming soon. See more work in our <a href="<?= e(Pages::url('gallery')) ?>">gallery</a>.</p><?php endif ?>
+    <h2 class="bar"><?= e($steps['heading'] ?? 'How It Works') ?></h2>
+    <ol class="ticks nums"><?php foreach ($steps['items'] ?? [] as $i): ?><li><span><b><?= e($i['title'] ?? '') ?>.</b> <?= e($i['text'] ?? '') ?></span></li><?php endforeach ?></ol>
+    <?php if ($faq): ?><h2 class="bar">Questions and answers</h2><div class="acc"><?php foreach ($faq as $i => $f): ?><details name="faq"<?= $i ? '' : ' open' ?>><summary><h3><?= e($f['q'] ?? '') ?></h3><?= icon('down', 18) ?></summary><p><?= text_br($f['a'] ?? '') ?></p></details><?php endforeach ?></div><?php endif ?>
+  </div>
+  <?php component('service-aside', ['current' => (int) $s['id']]) ?>
+</div></div>
+<?php if ($related) { component('services', ['list' => $related, 'data' => ['heading' => 'Related services']]); }
+component('cta', ['service' => $s['title']]);
