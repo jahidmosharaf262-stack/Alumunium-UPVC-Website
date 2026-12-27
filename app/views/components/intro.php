@@ -4,7 +4,7 @@ $h = Home::all()['highlights'] ?? null;
 $more = $h && $h['visible'] ? $h['data']['items'] ?? [] : [];
 ?>
 <section class="sec"><div class="wrap intro">
-  <div class="offset"><?= picture((int) ($data['image_id'] ?? 0), '', 'office', '(max-width: 900px) 100vw, 520px', false, $data['heading'] ?? '') ?></div>
+  <div class="pic"><?= picture((int) ($data['image_id'] ?? 0), '', 'office', '(max-width: 900px) 100vw, 520px', false, $data['heading'] ?? '') ?></div>
   <div><h2 class="bar big"><?= e($data['heading'] ?? '') ?></h2>
     <div class="acc">
       <details name="intro" open><summary><?= e(t('About {name}', ['name' => setting('business_name')])) ?><?= icon('down', 18) ?></summary><div class="prose"><?= $data['html'] ?? '' ?>

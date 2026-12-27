@@ -21,7 +21,7 @@ final class Lang
         'Sending…', '{type}: {n} photos', '{type}: 1 photo', 'Photo', 'Previous photo', 'Next photo', 'Close', '{a} of {b}'];
 
     /** Columns and keys that hold addresses, icon names and other things that are not text. */
-    private const SKIP = ['id', 'slug', 'url', 'kind', 'location', 'status', 'drawing', 'template', 'skey', 'icon', 'button_url', 'button1_url', 'button2_url', 'image_id', 'ids', 'gallery', 'related'];
+    private const SKIP = ['id', 'slug', 'url', 'kind', 'location', 'status', 'drawing', 'template', 'skey', 'icon', 'button_url', 'button1_url', 'button2_url', 'image_id', 'banner_id', 'photos', 'ids', 'gallery', 'related'];
 
     private static bool $ar = false;
     private static ?array $texts = null;

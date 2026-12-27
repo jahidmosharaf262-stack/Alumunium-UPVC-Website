@@ -9,7 +9,7 @@ $names = $photos ? array_column(\App\Core\Database::all('SELECT media_id, captio
 $related = Services::pick(json_list($s['related']));
 $steps = Home::data('steps');
 $main = $s['image_id'] ? Media::get((int) $s['image_id']) : null;
-component('banner', ['title' => $title, 'crumbs' => $crumbs]) ?>
+component('banner', ['title' => $title, 'crumbs' => $crumbs, 'photo' => $s['banner_id'] ?? null]) ?>
 <div class="sec"><div class="wrap side-by">
   <div class="sheet">
     <h2 class="bar"><?= e($s['card_text'] ?: $s['title']) ?></h2>

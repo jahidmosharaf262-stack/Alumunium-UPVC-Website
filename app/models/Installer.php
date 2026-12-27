@@ -129,6 +129,7 @@ final class Installer
             }
         }
         self::illustrations();
+        self::workPhotos();
     }
 
     /** Puts the pictures from images/illustrations where a page or service has no picture. A chosen picture always stays. */
@@ -145,6 +146,35 @@ final class Installer
                     error_log('Picture skipped: ' . $e->getMessage());
                 }
             }
+        }
+    }
+
+    /** Puts work photos in the first slide, behind the page headings and in "Our Work". What was chosen in admin always stays. */
+    public static function workPhotos(): void
+    {
+        $plan = require APP_ROOT . '/seeds/photos.php';
+        $ids = static fn(array $files) => array_values(array_filter(array_map(static fn($f) => (int) DB::val('SELECT id FROM media WHERE original_name=? AND deleted_at IS NULL ORDER BY id LIMIT 1', [$f]), $files)));
+        // Only the banner the website came with is replaced. It stays in the media library.
+        $old = DB::val("SELECT s.id FROM slides s JOIN media m ON m.id=s.image_id WHERE s.banner=1 AND s.photos IS NULL AND m.original_name='1-cover-banner.png' ORDER BY s.sort, s.id LIMIT 1");
+        $photos = $ids($plan['first_slide']);
+        if ($old && count($photos) === count($plan['first_slide'])) {
+            DB::update('slides', ['photos' => json_encode($photos), 'banner' => 0], (int) $old);
+        }
+        foreach ($plan['banners'] as $table => $list) {
+            foreach ($list as $slug => $file) {
+                if ($id = $ids([$file])[0] ?? null) {
+                    DB::run("UPDATE $table SET banner_id=? WHERE slug=? AND banner_id IS NULL", [$id, $slug]);
+                }
+            }
+        }
+        $work = DB::one("SELECT id, data FROM home_sections WHERE skey='work'");
+        if (!$work && ($after = DB::val("SELECT sort FROM home_sections WHERE skey='steps'"))) {
+            DB::run('UPDATE home_sections SET sort=sort+1 WHERE sort>?', [$after]);
+            $data = (require APP_ROOT . '/seeds/site.php')['home']['work'];
+            $work = ['id' => DB::insert('home_sections', ['skey' => 'work', 'sort' => $after + 1, 'data' => (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]), 'data' => json_encode($data)];
+        }
+        if ($work && !(json_list($work['data'])['photos'] ?? [])) {
+            DB::update('home_sections', ['data' => (string) json_encode(['photos' => $ids($plan['work'])] + json_list($work['data']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], (int) $work['id']);
         }
     }
 

@@ -214,7 +214,7 @@ final class Media
     {
         $out = [];
         foreach ([['services', 'title', 'Service'], ['pages', 'title', 'Page'], ['slides', 'heading', 'Hero slide']] as [$t, $c, $label]) {
-            $seo = $t === 'slides' ? '' : ' OR seo_image_id=' . $id;
+            $seo = $t === 'slides' ? '' : ' OR banner_id=' . $id . ' OR seo_image_id=' . $id;
             foreach (DB::all("SELECT $c AS n FROM $t WHERE deleted_at IS NULL AND (image_id=?$seo)", [$id]) as $r) {
                 $out[] = "$label: {$r['n']}";
             }
@@ -224,11 +224,17 @@ final class Media
                 $out[] = "Photos of service: {$r['title']}";
             }
         }
+        foreach (DB::all('SELECT heading, photos FROM slides WHERE deleted_at IS NULL') as $r) {
+            if (in_array($id, array_map('intval', json_list($r['photos'])), true)) {
+                $out[] = "Hero slide: {$r['heading']}";
+            }
+        }
         if ($n = (int) DB::val('SELECT COUNT(*) FROM gallery_items WHERE deleted_at IS NULL AND media_id=?', [$id])) {
             $out[] = $n > 1 ? "Gallery ($n times)" : 'Gallery';
         }
         foreach (DB::all('SELECT skey, data FROM home_sections') as $r) {
-            if ((int) (json_list($r['data'])['image_id'] ?? 0) === $id) {
+            $d = json_list($r['data']);
+            if ((int) ($d['image_id'] ?? 0) === $id || in_array($id, array_map('intval', $d['photos'] ?? []), true)) {
                 $out[] = 'Home page section: ' . Home::SECTIONS[$r['skey']]['name'];
             }
         }
