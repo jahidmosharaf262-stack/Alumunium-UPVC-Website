@@ -11,12 +11,17 @@ $cur = static fn(string $url) => $url === $path ? ' aria-current="page"' : '';
     <a class="top-info top-tel" href="<?= e(tel_link()) ?>"><?= icon('phone', 20) ?><span><?= e(setting('phone')) ?></span></a>
     <a class="top-info" href="mailto:<?= e(setting('email')) ?>"><?= icon('mail', 20) ?><span><?= e(setting('email')) ?></span></a>
     <p class="top-info"><?= icon('clock', 20) ?><span><?= e(setting('hours')) ?></span></p>
-    <a class="find-btn" href="/search" aria-controls="find"><?= icon('search', 26) ?><span class="sr">Search</span></a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><?= icon('menu', 28) ?><span class="sr">Menu</span></button>
+    <?php // The same page in the other language
+    $other = $path === '/404' ? '/' : $path;
+    if (App\Core\Lang::ar()): ?><a class="lang" hreflang="en" href="<?= e($other) ?>" lang="en" dir="ltr"><span>English</span><abbr title="English">EN</abbr></a>
+    <?php else: ?><a class="lang" hreflang="ar" href="<?= e(rtrim('/ar' . $other, '/')) ?>" lang="ar" dir="rtl"><span>العربية</span><abbr title="العربية">ع</abbr></a>
+    <?php endif ?>
+    <a class="find-btn" href="/search" aria-controls="find"><?= icon('search', 26) ?><span class="sr"><?= e(t('Search')) ?></span></a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><?= icon('menu', 28) ?><span class="sr"><?= e(t('Menu')) ?></span></button>
   </div></div>
   <div class="find" id="find" hidden><div class="wrap"><?php component('search-form', ['id' => 'q-top', 'q' => '']) ?></div></div>
 </header>
-<nav class="nav" id="nav" aria-label="Main menu"><div class="wrap">
+<nav class="nav" id="nav" aria-label="<?= e(t('Main menu')) ?>"><div class="wrap">
   <ul class="menu">
   <?php foreach (Menus::live('header') as $m): ?>
     <?php if ($m['kind'] === 'services'): $groups = Services::grouped(); ?>
@@ -28,7 +33,7 @@ $cur = static fn(string $url) => $url === $path ? ' aria-current="page"' : '';
         <?php foreach ($list as $s): ?><li><a href="/<?= e($s['slug']) ?>"<?= $cur('/' . $s['slug']) ?>><?= e(Services::label($s)) ?></a></li>
         <?php endforeach ?></ul></div>
       <?php endforeach ?>
-      <?php if ($extra = Menus::live('services')): ?><div><p class="sub-h">More</p><ul>
+      <?php if ($extra = Menus::live('services')): ?><div><p class="sub-h"><?= e(t('More')) ?></p><ul>
         <?php foreach ($extra as $x): ?><li><a href="<?= e(Menus::href($x['url'])) ?>"><?= e($x['label']) ?></a></li><?php endforeach ?></ul></div>
       <?php endif ?>
       </div></div>

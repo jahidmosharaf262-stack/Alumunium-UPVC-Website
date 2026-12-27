@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\Database as DB;
+use App\Core\Lang;
 
 final class Menus
 {
@@ -16,7 +17,7 @@ final class Menus
     public static function live(string $place): array
     {
         static $all = null;
-        $all ??= DB::all('SELECT * FROM menu_items WHERE visible=1 ORDER BY sort, id');
+        $all ??= Lang::rows(DB::all('SELECT * FROM menu_items WHERE visible=1 ORDER BY sort, id'));
         return array_values(array_filter($all, static fn($m) => $m['location'] === $place));
     }
 

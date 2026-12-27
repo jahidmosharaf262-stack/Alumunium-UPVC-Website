@@ -1,15 +1,15 @@
 <?php
 use App\Core\Database as DB;
 use App\Models\{Media, Menus};
-$slides ??= DB::all("SELECT * FROM slides WHERE status='published' AND deleted_at IS NULL ORDER BY sort, id");
+$slides ??= App\Core\Lang::rows(DB::all("SELECT * FROM slides WHERE status='published' AND deleted_at IS NULL ORDER BY sort, id"));
 $many = count($slides) > 1;
 $banner = (bool) array_filter($slides, static fn($s) => !empty($s['banner']) && $s['image_id'] && Media::get((int) $s['image_id']));
 ?>
-<section class="hero<?= $banner ? ' has-banner' : '' ?>" aria-label="Welcome">
+<section class="hero<?= $banner ? ' has-banner' : '' ?>" aria-label="<?= e(t('Welcome')) ?>">
   <div class="slider" <?= $many ? 'data-slider aria-roledescription="carousel"' : '' ?>>
   <?php foreach ($slides as $i => $s): $h = $i === 0 ? 'h1' : 'h2'; $m = $s['image_id'] ? Media::get((int) $s['image_id']) : null; $b = $m && !empty($s['banner']);
       $side = $m && !$b && $m['width'] < 1.45 * $m['height']; // a tall photo is shown whole beside the text ?>
-    <div class="slide<?= $b ? ' banner-slide' : ($side ? ' side-slide' : '') ?><?= $i ? '' : ' on' ?>" <?= $many ? 'role="group" aria-roledescription="slide" aria-label="' . ($i + 1) . ' of ' . count($slides) . '"' : '' ?><?= $i ? ' inert' : '' ?>>
+    <div class="slide<?= $b ? ' banner-slide' : ($side ? ' side-slide' : '') ?><?= $i ? '' : ' on' ?>" <?= $many ? 'role="group" aria-roledescription="slide" aria-label="' . e(t('{a} of {b}', ['a' => $i + 1, 'b' => count($slides)])) . '"' : '' ?><?= $i ? ' inert' : '' ?>>
       <div class="slide-bg<?= $m ? ' photo' : '' ?>"<?= $side ? ' aria-hidden="true"' : '' ?>><?= $m ? picture((int) $m['id'], '', '', $b ? '(max-width: 960px) 196vw, 135vw' : ($side ? '(max-width: 960px) 100vw, 560px' : '100vw'), $i === 0) : drawing($s['drawing']) ?></div>
       <?php if ($side): ?><div class="slide-photo"><?= picture((int) $m['id'], '', '', '(max-width: 960px) 100vw, 560px') ?></div><?php endif ?>
       <div class="wrap"><div class="slide-text">

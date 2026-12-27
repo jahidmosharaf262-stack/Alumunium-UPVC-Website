@@ -98,7 +98,7 @@
 
   // Simple text editor. The server cleans the result again.
   $$('[data-editor]').forEach((ta) => {
-    const text = el('div', { className: 'edt-t', contentEditable: 'true', innerHTML: ta.value || '<p><br></p>' });
+    const text = el('div', { className: 'edt-t', contentEditable: 'true', innerHTML: ta.value || '<p><br></p>', dir: ta.dir, lang: ta.lang });
     text.setAttribute('role', 'textbox'); text.setAttribute('aria-multiline', 'true'); text.setAttribute('aria-label', ta.closest('.fld').querySelector('label').textContent);
     const bar = el('div', { className: 'edt-b' }), linkBox = el('div', { className: 'edt-l', hidden: true });
     const sync = () => { ta.value = text.innerHTML; dirty = true; };

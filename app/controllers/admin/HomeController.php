@@ -5,7 +5,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\{AdminController as A, PublicController};
 use App\Core\Database as DB;
-use App\Core\{Fields, HttpError};
+use App\Core\{Fields, HttpError, Lang};
 use App\Models\{Home, Pages};
 
 final class HomeController
@@ -47,6 +47,7 @@ final class HomeController
                 return;
             }
             DB::update('home_sections', ['data' => (string) json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)], (int) $s['id']);
+            Lang::carry($s['data'], $v);
             activity('Changed home page section: ' . $def['name']);
             A::saved('Saved. The website is up to date.', '/admin/home/edit/' . $key);
         }

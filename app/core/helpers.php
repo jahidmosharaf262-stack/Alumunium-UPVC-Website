@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Core\{Auth, Config, Database, View};
+use App\Core\{Auth, Config, Database, Lang, View};
 use App\Models\{Media, Settings};
 
 /** Escapes text for HTML. */
@@ -17,7 +17,15 @@ function now(): string
 
 function setting(string $key): string
 {
-    return Settings::get($key);
+    $v = Settings::get($key);
+    return $key === 'phone' || in_array($key, Lang::SETTINGS, true) ? Lang::t($v) : $v;
+}
+
+/** A text of the website in the language of the visitor. {name} is replaced by the value of "name". */
+function t(string $s, array $values = []): string
+{
+    $s = Lang::t($s);
+    return $values ? strtr($s, array_combine(array_map(static fn($k) => '{' . $k . '}', array_keys($values)), array_map('strval', $values))) : $s;
 }
 
 function component(string $name, array $data = []): void
@@ -99,7 +107,7 @@ function tel_link(): string
 
 function wa_link(string $service = '', ?string $text = null): string
 {
-    $text ??= $service !== '' ? "Hello, I need a quotation for $service." : 'Hello, I need a quotation.';
+    $text ??= $service !== '' ? t('Hello, I need a quotation for {service}.', ['service' => $service]) : t('Hello, I need a quotation.');
     return 'https://wa.me/' . phone_digits(setting('whatsapp')) . '?text=' . rawurlencode($text);
 }
 
@@ -130,7 +138,7 @@ function icon(string $name, int $size = 24): string
     static $icons = null;
     $icons ??= require APP_ROOT . '/config/icons.php';
     [$body, $solid] = [$icons[$name] ?? $icons['check'], in_array($name, ['whatsapp', 'facebook', 'play', 'pause'], true)];
-    return '<svg class="icon" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" aria-hidden="true" '
+    return '<svg class="icon' . (in_array($name, ['left', 'right', 'arrow'], true) ? ' turn' : '') . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" aria-hidden="true" '
         . ($solid ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"') . '>' . $body . '</svg>';
 }
 
@@ -144,9 +152,9 @@ function picture(?int $mediaId, string $label, string $drawing = 'window', strin
             $set[] = $url . ' ' . $w . 'w';
         }
         return '<img src="' . e(Media::url($m)) . '" srcset="' . e(implode(', ', $set)) . '" sizes="' . e($sizes) . '" width="' . (int) $m['width'] . '" height="' . (int) $m['height'] . '" alt="'
-            . e($alt ?: ($m['alt'] ?: $label)) . '"' . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
+            . e(t($alt ?: ($m['alt'] ?: $label))) . '"' . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
     }
-    return '<span class="drawing" role="img" aria-label="' . e($label) . ' (drawing, photo to follow)">' . drawing($drawing) . ($label !== '' ? '<span class="drawing-label" aria-hidden="true">' . e($label) . '</span>' : '') . '</span>';
+    return '<span class="drawing" role="img" aria-label="' . e(t('{label} (drawing, photo to follow)', ['label' => $label])) . '">' . drawing($drawing) . ($label !== '' ? '<span class="drawing-label" aria-hidden="true">' . e($label) . '</span>' : '') . '</span>';
 }
 
 function drawing(string $name): string

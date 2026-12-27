@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Database as DB;
-use App\Core\{HttpError, Session, View};
+use App\Core\{HttpError, Lang, Session, View};
 use App\Models\{Home, Pages, Search, Services, Settings};
 
 final class PublicController
@@ -35,7 +35,7 @@ final class PublicController
         }
         $to = DB::val('SELECT to_path FROM redirects WHERE from_path=?', ['/' . $slug]);
         if ($to) {
-            redirect((string) $to, 301);
+            redirect(Lang::path((string) $to), 301);
         }
         throw new HttpError('', 404);
     }
@@ -61,14 +61,14 @@ final class PublicController
         $crumbs = [[$s['title'], '/' . $s['slug']]];
         $body = View::make('pages/service', ['s' => $s, 'crumbs' => $crumbs, 'title' => $s['heading'] ?: $s['title']]);
         return self::layout($body, [
-            'title' => $s['seo_title'] ?: $s['title'] . ' in Doha, Qatar',
+            'title' => $s['seo_title'] ?: t('{service} in Doha, Qatar', ['service' => $s['title']]),
             'description' => $s['seo_description'] ?: $s['card_text'],
             'path' => '/' . $s['slug'],
             'image_id' => (int) $s['seo_image_id'] ?: (int) $s['image_id'],
             'noindex' => $preview || $s['noindex'],
             'service' => $s['title'],
             'schema' => [[
-                '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['seo_description'] ?: $s['card_text'], 'url' => abs_url('/' . $s['slug']),
+                '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['seo_description'] ?: $s['card_text'], 'url' => abs_url(Lang::path('/' . $s['slug'])),
                 'areaServed' => ['@type' => 'Country', 'name' => 'Qatar'],
                 'provider' => ['@type' => 'LocalBusiness', '@id' => abs_url('/') . '#business', 'name' => setting('business_name'), 'telephone' => '+' . phone_digits(setting('phone')), 'address' => self::address()],
             ], self::breadcrumb($crumbs)],
@@ -77,7 +77,7 @@ final class PublicController
 
     public static function layout(string $body, array $meta): string
     {
-        return View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '']]);
+        return Lang::links(View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '']]));
     }
 
     private static function address(): array
@@ -99,8 +99,8 @@ final class PublicController
     private static function breadcrumb(array $crumbs): array
     {
         $items = [];
-        foreach ([['Home', '/'], ...$crumbs] as $i => [$name, $url]) {
-            $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => abs_url($url)];
+        foreach ([[t('Home'), '/'], ...$crumbs] as $i => [$name, $url]) {
+            $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => abs_url(Lang::path($url))];
         }
         return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
     }
@@ -109,23 +109,28 @@ final class PublicController
     {
         header('X-Robots-Tag: noindex');
         $t = Session::exists() ? Session::get('thanks') : null;
-        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => 'Thank You | ' . setting('business_name'), 'description' => 'We have received your request.', 'path' => '/thank-you', 'noindex' => true]);
+        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => t('Thank You') . ' | ' . setting('business_name'), 'description' => t('We have received your request.'), 'path' => '/thank-you', 'noindex' => true]);
     }
 
     private function search(): void
     {
         header('X-Robots-Tag: noindex');
         $q = is_string($_GET['q'] ?? null) ? trim(mb_substr(mb_scrub($_GET['q']), 0, 80)) : '';
-        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => 'Search | ' . setting('business_name'), 'description' => 'Search the website.', 'path' => '/search', 'noindex' => true]);
+        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => t('Search') . ' | ' . setting('business_name'), 'description' => t('Search the website.'), 'path' => '/search', 'noindex' => true]);
     }
 
     private function sitemap(): void
     {
         header('Content-Type: application/xml; charset=utf-8');
-        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
         foreach (['pages', 'services'] as $t) {
             foreach (DB::all("SELECT slug, updated_at FROM $t WHERE status='published' AND deleted_at IS NULL AND noindex=0 ORDER BY sort, id") as $r) {
-                echo '  <url><loc>' . e(abs_url('/' . $r['slug'])) . '</loc><lastmod>' . date('Y-m-d', (int) strtotime($r['updated_at'])) . "</lastmod></url>\n";
+                $en = e(abs_url('/' . $r['slug']));
+                $ar = e(abs_url(rtrim('/ar/' . $r['slug'], '/')));
+                foreach ([$en, $ar] as $u) {
+                    echo "  <url><loc>$u</loc><lastmod>" . date('Y-m-d', (int) strtotime($r['updated_at'])) . '</lastmod>'
+                        . "<xhtml:link rel=\"alternate\" hreflang=\"en\" href=\"$en\"/><xhtml:link rel=\"alternate\" hreflang=\"ar\" href=\"$ar\"/></url>\n";
+                }
             }
         }
         echo '</urlset>';

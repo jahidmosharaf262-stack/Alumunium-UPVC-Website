@@ -1,15 +1,15 @@
 <?php
-use App\Core\{Auth, Colour};
+use App\Core\{Auth, Colour, Lang};
 use App\Models\{Media, Pages};
 /** @var string $body  @var array $meta */
-$url = abs_url($meta['path']);
+$url = abs_url(Lang::path($meta['path']));
 $fav = ($f = (int) setting('favicon_id')) ? Media::get($f) : null;
 $ga = setting('ga_id');
 $gtm = setting('gtm_id');
 $pixel = setting('pixel_id');
 ?>
 <!DOCTYPE html>
-<html lang="en-GB">
+<html <?= Lang::html() ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,13 +18,17 @@ $pixel = setting('pixel_id');
 <?php if ($meta['noindex']): ?><meta name="robots" content="noindex">
 <?php endif ?>
 <link rel="canonical" href="<?= e($url) ?>">
+<?php if (!$meta['noindex']): $en = abs_url($meta['path']); ?><link rel="alternate" hreflang="en" href="<?= e($en) ?>">
+<link rel="alternate" hreflang="ar" href="<?= e(abs_url(rtrim('/ar' . $meta['path'], '/'))) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= e($en) ?>">
+<?php endif ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="<?= e(setting('business_name')) ?>">
 <meta property="og:title" content="<?= e($meta['title']) ?>">
 <meta property="og:description" content="<?= e($meta['description']) ?>">
 <meta property="og:url" content="<?= e($url) ?>">
 <meta property="og:image" content="<?= e(share_image((int) $meta['image_id'])) ?>">
-<meta property="og:locale" content="en_GB">
+<meta property="og:locale" content="<?= Lang::ar() ? 'ar_QA' : 'en_GB' ?>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="<?= e(setting('color_primary')) ?>">
 <?php if ($g = setting('gsc_code')): ?><meta name="google-site-verification" content="<?= e($g) ?>">
@@ -52,7 +56,7 @@ $pixel = setting('pixel_id');
 <?php endif ?>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main"><?= e(t('Skip to content')) ?></a>
 <?php if (isset($GLOBALS['preview'])): ?><p class="preview-bar">Preview. These changes are not saved yet. Close this tab to go back.</p><?php endif ?>
 <?php component('header', ['path' => $meta['path'], 'service' => $meta['service']]) ?>
 <main id="main" tabindex="-1">
@@ -60,6 +64,8 @@ $pixel = setting('pixel_id');
 </main>
 <?php component('footer') ?>
 <?php component('floating', ['service' => $meta['service']]) ?>
+<?php if (Lang::ar()): ?><script type="application/json" id="texts"><?= json_encode(Lang::js(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php endif ?>
 <script src="<?= asset('js/site.js') ?>" defer></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Controllers\Admin\{AccountController, HomeController, LeadController, MediaController, ResourceController, SettingsController, SystemController};
+use App\Controllers\Admin\{AccountController, ArabicController, HomeController, LeadController, MediaController, ResourceController, SettingsController, SystemController};
 use App\Core\Database as DB;
 use App\Core\{Auth, Csrf, HttpError, Migrator, Session, View};
 
@@ -14,7 +14,7 @@ final class AdminController
     public const MENU = [
         '' => ['Dashboard', 'home', false], 'enquiries' => ['Enquiries', 'chat', false], 'appointments' => ['Appointments', 'calendar', false],
         'home' => ['Home page', 'doc', false], 'slides' => ['Hero slides', 'slides', false], 'pages' => ['Pages', 'doc', false], 'services' => ['Services', 'tools', false],
-        'gallery' => ['Gallery', 'image', false], 'testimonials' => ['Testimonials', 'star', false], 'menus' => ['Menus', 'menu', false], 'media' => ['Media library', 'catalogue', false],
+        'gallery' => ['Gallery', 'image', false], 'testimonials' => ['Testimonials', 'star', false], 'menus' => ['Menus', 'menu', false], 'arabic' => ['Arabic text', 'globe', false], 'media' => ['Media library', 'catalogue', false],
         'seo' => ['SEO', 'search', true], 'appearance' => ['Appearance', 'palette', true], 'settings' => ['Settings', 'gear', true], 'users' => ['Users', 'users', true], 'backup' => ['Backup', 'backup', true],
         'trash' => ['Trash', 'trash', false], 'account' => ['My account', 'user', false],
     ];
@@ -70,6 +70,7 @@ final class AdminController
         match (true) {
             $section === '' => $this->dashboard(),
             in_array($section, ['enquiries', 'appointments'], true) => (new LeadController($section))->handle($action, $num, $post),
+            $section === 'arabic' => (new ArabicController($resources))->handle($action, $id, $post),
             $section === 'home' => (new HomeController())->handle($action, $id, $post),
             in_array($section, ['media', 'gallery'], true) => (new MediaController())->handle($section, $action, $num, $post),
             in_array($section, ['seo', 'appearance', 'settings'], true) => (new SettingsController())->handle($section, $action, $id, $post),

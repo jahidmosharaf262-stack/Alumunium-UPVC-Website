@@ -2,6 +2,9 @@
 {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // Arabic pages bring their texts along and run from right to left
+  const rtl = document.documentElement.dir === 'rtl', texts = JSON.parse($('#texts')?.textContent || '{}');
+  const t = (s, v = {}) => (texts[s] ?? s).replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
 
   // Menu
   const nav = $('#nav'), burger = $('.burger'), sub = $('.sub-btn');
@@ -46,7 +49,7 @@
     };
     const run = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !box.matches(':focus-within') && !$('.slide.on .slide-text:hover', box)) show(at + 1); }, 5000); };
     box.addEventListener('pointerdown', (e) => { x = e.pointerType === 'touch' ? e.clientX : null; });
-    box.addEventListener('pointerup', (e) => { if (x !== null && Math.abs(e.clientX - x) > 60) { show(at + (e.clientX < x ? 1 : -1)); run(); } x = null; });
+    box.addEventListener('pointerup', (e) => { if (x !== null && Math.abs(e.clientX - x) > 60) { show(at + ((e.clientX < x) !== rtl ? 1 : -1)); run(); } x = null; });
     run();
   }
 
@@ -54,17 +57,19 @@
   for (const box of $$('[data-row]')) {
     const row = $('.row', box), back = $('[data-back]', box), more = $('[data-more]', box);
     const auto = 'auto' in box.dataset, calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // From right to left the browser counts the way below zero. Here it is always counted from the start of the row.
+    const way = rtl ? -1 : 1, at = () => row.scrollLeft * way, put = (x) => { row.scrollLeft = x * way; };
     const step = (n) => {
-      const w = row.children[1] ? row.children[1].offsetLeft - row.children[0].offsetLeft : row.clientWidth, x = row.scrollLeft;
+      const w = row.children[1] ? Math.abs(row.children[1].offsetLeft - row.children[0].offsetLeft) : row.clientWidth, x = at();
       // At an end, the card from the other end is moved over first, so there is always a next one.
-      if (auto && n > 0 && x + w > row.scrollWidth - row.clientWidth + 4) { row.append(row.firstElementChild); row.scrollLeft = x - w; }
-      if (auto && n < 0 && x < w - 4) { row.prepend(row.lastElementChild); row.scrollLeft = x + w; }
-      row.scrollBy({ left: n * w, behavior: calm.matches ? 'auto' : 'smooth' });
+      if (auto && n > 0 && x + w > row.scrollWidth - row.clientWidth + 4) { row.append(row.firstElementChild); put(x - w); }
+      if (auto && n < 0 && x < w - 4) { row.prepend(row.lastElementChild); put(x + w); }
+      row.scrollBy({ left: n * w * way, behavior: calm.matches ? 'auto' : 'smooth' });
     };
     const state = () => {
       const max = row.scrollWidth - row.clientWidth;
       box.classList.toggle('still', max < 4);
-      if (!auto) { back.disabled = row.scrollLeft < 4; more.disabled = row.scrollLeft > max - 4; }
+      if (!auto) { back.disabled = at() < 4; more.disabled = at() > max - 4; }
     };
     if (auto) {
       // Waits while a card is pointed at, touched or reached with the keyboard, and while the row is off the screen.
@@ -82,7 +87,8 @@
 
   // Forms: the server checks everything again
   const problem = (f) => {
-    const v = f.value.trim();
+    // Phones with an Arabic keyboard can type the digits as ٠١٢٣ or ۰۱۲۳
+    const v = f.value.trim().replace(/[٠-٩۰-۹]/g, (c) => c.charCodeAt(0) & 15);
     if (f.required && !v) return { name: 'Please enter your name.', phone: 'Please enter your contact number.', location: 'Please enter the location of the work.', service: 'Please choose a service.', date: 'Please choose a date.' }[f.name] || 'Please fill in this box.';
     if (f.name === 'name' && v.length < 2) return 'Please enter your name.';
     if (f.name === 'phone') { const d = v.replace(/\D/g, '').length; if (d < 7 || d > 15 || /[^\d\s+().-]/.test(v)) return 'Please enter a correct contact number, for example 7052 0350.'; }
@@ -91,7 +97,7 @@
     return '';
   };
   const check = (f) => {
-    const m = problem(f), box = f.closest('.field');
+    const m = t(problem(f)), box = f.closest('.field');
     box.classList.toggle('bad', !!m); $('.err', box).textContent = m;
     m ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid');
     return !m;
@@ -101,9 +107,9 @@
     fields.forEach((f) => f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', () => { if (f.closest('.bad')) check(f); }));
     form.addEventListener('submit', (e) => {
       const wrong = fields.filter((f) => !check(f));
-      $('.form-err', form).textContent = wrong.length ? 'Please check the boxes marked in red.' : '';
+      $('.form-err', form).textContent = wrong.length ? t('Please check the boxes marked in red.') : '';
       if (wrong.length) { e.preventDefault(); wrong[0].focus(); return; }
-      const b = $('button[type=submit]', form); setTimeout(() => { b.disabled = true; b.textContent = 'Sending…'; });
+      const b = $('button[type=submit]', form); setTimeout(() => { b.disabled = true; b.textContent = t('Sending…'); });
     });
     if ($('.bad', form)) $('.bad input, .bad select, .bad textarea', form).focus();
   }
@@ -115,25 +121,25 @@
     filters.forEach((x) => x.setAttribute('aria-pressed', x === b));
     let n = 0;
     $$('.grid [data-cat]').forEach((li) => { li.hidden = b.dataset.filter !== '' && li.dataset.cat !== b.dataset.filter; if (!li.hidden && li.querySelector('a')) n++; });
-    $('[data-filter-status]').textContent = `${b.textContent}: ${n} ${n === 1 ? 'photo' : 'photos'}`;
+    $('[data-filter-status]').textContent = t(n === 1 ? '{type}: 1 photo' : '{type}: {n} photos', { type: b.textContent, n });
   }));
 
   // Lightbox
   if ($('[data-lightbox] a')) {
     const d = document.createElement('dialog');
-    d.className = 'lightbox'; d.setAttribute('aria-label', 'Photo');
+    d.className = 'lightbox'; d.setAttribute('aria-label', t('Photo'));
     const svg = (p) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${p}"/></svg>`;
-    d.innerHTML = `<img alt=""><p aria-live="polite"></p><button type="button" class="lb-p" aria-label="Previous photo">${svg('M15 5l-7 7 7 7')}</button><button type="button" class="lb-n" aria-label="Next photo">${svg('M9 5l7 7-7 7')}</button><button type="button" class="lb-x" aria-label="Close">${svg('M6 6l12 12M18 6L6 18')}</button>`;
+    d.innerHTML = `<img alt=""><p aria-live="polite"></p><button type="button" class="lb-p" aria-label="${t('Previous photo')}">${svg('M15 5l-7 7 7 7')}</button><button type="button" class="lb-n" aria-label="${t('Next photo')}">${svg('M9 5l7 7-7 7')}</button><button type="button" class="lb-x" aria-label="${t('Close')}">${svg('M6 6l12 12M18 6L6 18')}</button>`;
     document.body.append(d);
     let list = [], at = 0;
-    const show = (n) => { at = (n + list.length) % list.length; const a = list[at]; $('img', d).src = a.href; $('img', d).alt = $('img', a).alt; $('p', d).textContent = [a.dataset.caption, `${at + 1} of ${list.length}`].filter(Boolean).join(', '); };
+    const show = (n) => { at = (n + list.length) % list.length; const a = list[at]; $('img', d).src = a.href; $('img', d).alt = $('img', a).alt; $('p', d).textContent = [a.dataset.caption, t('{a} of {b}', { a: at + 1, b: list.length })].filter(Boolean).join(rtl ? '، ' : ', '); };
     $$('[data-lightbox]').forEach((ul) => ul.addEventListener('click', (e) => {
       const a = e.target.closest('a'); if (!a) return;
       e.preventDefault(); list = $$('li:not([hidden]) a', ul); show(list.indexOf(a)); d.showModal();
     }));
     $('.lb-p', d).onclick = () => show(at - 1); $('.lb-n', d).onclick = () => show(at + 1); $('.lb-x', d).onclick = () => d.close();
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - (rtl ? -1 : 1)); if (e.key === 'ArrowRight') show(at + (rtl ? -1 : 1)); });
     d.addEventListener('close', () => list[at]?.focus());
   }
 }
