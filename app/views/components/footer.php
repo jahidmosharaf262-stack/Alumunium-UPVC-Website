@@ -11,13 +11,13 @@ use App\Models\{Menus, Services};
     </ul>
   </div>
   <nav aria-label="Our menus"><h2>Our Menus</h2><ul><?php foreach (Menus::live('footer') as $m): ?><li><a href="<?= e(Menus::href($m['url'])) ?>"><?= e($m['label']) ?></a></li><?php endforeach ?></ul></nav>
-  <div><h2>Get in Touch with us</h2><ul>
-    <li>Address: <?= e(setting('address')) ?></li>
-    <li>Phone: <a href="<?= e(tel_link()) ?>"><?= e(setting('phone')) ?></a></li>
-    <?php if ($t = setting('emergency_text')): ?><li><?= e($t) ?>: <a href="<?= e(tel_link()) ?>"><?= e(setting('phone')) ?></a></li><?php endif ?>
-    <li>WhatsApp: <a href="<?= e(wa_link()) ?>" target="_blank" rel="noopener">send a message</a></li>
-    <li>Email: <a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></li>
-    <li><?= e(setting('hours')) ?></li>
+  <div><h2>Get in Touch with us</h2><ul class="reach">
+    <li><a href="<?= e(tel_link()) ?>"><?= icon('phone', 20) ?><span><small>Phone</small><?= e(setting('phone')) ?></span></a></li>
+    <?php if ($t = setting('emergency_text')): ?><li><a class="reach-now" href="<?= e(tel_link()) ?>"><?= icon('tools', 20) ?><span><small><?= e($t) ?></small><?= e(setting('phone')) ?></span></a></li><?php endif ?>
+    <li><a class="reach-wa" href="<?= e(wa_link()) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 20) ?><span><small>WhatsApp</small>Send a message</span></a></li>
+    <li><a href="mailto:<?= e(setting('email')) ?>"><?= icon('mail', 20) ?><span><small>Email</small><?= e(setting('email')) ?></span></a></li>
+    <li><div><?= icon('pin', 20) ?><span><small>Address</small><?= e(setting('address')) ?></span></div></li>
+    <li><div><?= icon('clock', 20) ?><span><small>Working hours</small><?= e(setting('hours')) ?></span></div></li>
   </ul></div>
   <?php component('form', ['form' => 'short', 'heading' => setting('footer_form')]) ?>
   <nav class="foot-s" aria-label="Services"><h2>Services</h2><ul><?php foreach (Services::live() as $s): ?><li><a href="/<?= e($s['slug']) ?>"><?= e($s['title']) ?></a></li><?php endforeach ?></ul></nav>
