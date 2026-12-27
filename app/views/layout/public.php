@@ -58,7 +58,7 @@ $pixel = setting('pixel_id');
 <main id="main" tabindex="-1">
 <?= $body ?>
 </main>
-<?php component('footer') ?>
+<?php component('footer', ['form' => !str_contains($body, '<form class="form ') && $meta['path'] !== '/thank-you']) // never ask for the same details twice ?>
 <?php component('floating', ['service' => $meta['service']]) ?>
 <script src="<?= asset('js/site.js') ?>" defer></script>
 </body>
