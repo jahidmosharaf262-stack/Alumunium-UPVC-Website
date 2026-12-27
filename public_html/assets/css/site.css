@@ -147,7 +147,9 @@ a.top-info:hover { text-decoration: underline; }
 /* How it works */
 .steps-sec { background: var(--color-primary); color: var(--on-primary); padding-block: 58px 42px; text-align: center; } .steps-sec h2, .steps-sec h3 { color: inherit; }
 .steps-sec h2 { margin-bottom: .5em; }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; } .steps .icon { margin: 0 auto 16px; } .steps h3 { font-size: 1.62rem; margin-bottom: .3em; } .steps p { margin: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; } .steps .icon { margin: 0 auto 16px; } .steps h3 { font-size: 1.62rem; margin-bottom: .3em; } .steps p { margin: 0; text-wrap: balance; }
+/* Icons, headings and texts share their rows, so all steps start at the same heights. */
+@media (min-width: 701px) { .steps-sec .wrap { width: min(100% - 2 * var(--gap), 1240px); } .steps { gap: 0 40px; } .steps li { display: grid; grid-row: span 3; grid-template-rows: subgrid; } .steps li:nth-child(n+4) { padding-top: 34px; } }
 
 /* Why choose us: coloured tiles */
 .why { padding-block: 26px 48px; } .why h2 { text-align: center; font-weight: 700; margin-bottom: .6em; }
