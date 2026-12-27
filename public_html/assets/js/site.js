@@ -50,15 +50,31 @@
     run();
   }
 
-  // Rows of cards that move sideways
+  // Rows of cards that move sideways. With data-auto a row goes round without an end and moves on by itself.
   for (const box of $$('[data-row]')) {
     const row = $('.row', box), back = $('[data-back]', box), more = $('[data-more]', box);
-    const step = (n) => row.scrollBy({ left: n * (row.children[1] ? row.children[1].offsetLeft - row.children[0].offsetLeft : row.clientWidth), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const auto = 'auto' in box.dataset, calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const step = (n) => {
+      const w = row.children[1] ? row.children[1].offsetLeft - row.children[0].offsetLeft : row.clientWidth, x = row.scrollLeft;
+      // At an end, the card from the other end is moved over first, so there is always a next one.
+      if (auto && n > 0 && x + w > row.scrollWidth - row.clientWidth + 4) { row.append(row.firstElementChild); row.scrollLeft = x - w; }
+      if (auto && n < 0 && x < w - 4) { row.prepend(row.lastElementChild); row.scrollLeft = x + w; }
+      row.scrollBy({ left: n * w, behavior: calm.matches ? 'auto' : 'smooth' });
+    };
     const state = () => {
       const max = row.scrollWidth - row.clientWidth;
       box.classList.toggle('still', max < 4);
-      back.disabled = row.scrollLeft < 4; more.disabled = row.scrollLeft > max - 4;
+      if (!auto) { back.disabled = row.scrollLeft < 4; more.disabled = row.scrollLeft > max - 4; }
     };
+    if (auto) {
+      // Waits while a card is pointed at, touched or reached with the keyboard, and while the row is off the screen.
+      let timer, seen = false, held = false;
+      const wait = () => { clearTimeout(timer); timer = setTimeout(() => { if (seen && !held && !document.hidden && !calm.matches && !box.matches('.still') && !row.matches(':focus-visible, :has(:focus-visible)') && !(matchMedia('(hover: hover)').matches && row.matches(':hover'))) step(1); wait(); }, 3000); };
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; wait(); }, { threshold: .4 }).observe(row);
+      row.addEventListener('scroll', wait, { passive: true });
+      row.addEventListener('touchstart', () => { held = true; }, { passive: true });
+      for (const t of ['touchend', 'touchcancel']) row.addEventListener(t, () => { held = false; wait(); });
+    }
     back.addEventListener('click', () => step(-1)); more.addEventListener('click', () => step(1));
     row.addEventListener('scroll', state, { passive: true });
     new ResizeObserver(state).observe(row);
