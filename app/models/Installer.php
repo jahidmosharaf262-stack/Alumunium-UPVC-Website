@@ -128,6 +128,24 @@ final class Installer
                 Settings::set($key, (string) $photos[$folder][0]);
             }
         }
+        self::illustrations();
+    }
+
+    /** Puts the pictures from images/illustrations where a page or service has no picture. A chosen picture always stays. */
+    public static function illustrations(): void
+    {
+        foreach ((require APP_ROOT . '/seeds/photos.php')['illustrations'] as $file => [$table, $slug, $alt]) {
+            $id = DB::val("SELECT id FROM $table WHERE slug=? AND image_id IS NULL", [$slug]);
+            // On the server the pictures are inside app, in the project folder they are next to it.
+            $path = array_values(array_filter([APP_ROOT . "/seeds/images/illustrations/$file", dirname(APP_ROOT) . "/images/illustrations/$file"], 'is_file'))[0] ?? null;
+            if ($id && $path) {
+                try {
+                    DB::update($table, ['image_id' => Media::store($path, $file, $alt)], (int) $id);
+                } catch (UserError $e) {
+                    error_log('Picture skipped: ' . $e->getMessage());
+                }
+            }
+        }
     }
 
     /** Loads the owner's photos from app/seeds/images into the media library and gallery. */

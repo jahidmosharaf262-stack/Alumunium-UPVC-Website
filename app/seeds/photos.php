@@ -41,4 +41,12 @@ return [
   'maintenance-services-doha-qatar' => ['01-white-iron-railing.jpg', '03-black-iron-railing.jpg', '02-decorated-iron-gate.jpg', '04-steel-railing.jpg'],
 ],
 'intro' => '01-white-arched-door.jpg',
+// Computer-made pictures for places that have no work photo yet. They are in images/illustrations. They only show what the
+// text is about, so they are not added to the gallery or to "Photos of this service". Replace them with real photos in Admin.
+'illustrations' => [
+  'making-upvc-window-and-kitchen.jpg' => ['pages', 'about', 'White UPVC window frame being measured in a workshop with aluminium profiles, glass sheets and a kitchen cabinet'],
+  'aluminium-framed-partition.jpg' => ['services', 'aluminium-partition-doha-qatar', 'Aluminium framed partition with glass panels and a door in a bright office'],
+  'gypsum-board-partition.jpg' => ['services', 'gypsum-partition-doha-qatar', 'New gypsum board partition with metal studs and a door opening'],
+  'shower-glass-and-mirror.jpg' => ['services', 'shower-glass-mirror-doha-qatar', 'Glass shower enclosure with a black frame next to a large bathroom mirror'],
+],
 ];

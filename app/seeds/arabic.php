@@ -583,5 +583,9 @@ return [
   'Black iron stair railing with curved patterns and gold tops' => 'درابزين درج من الحديد الأسود بنقوش منحنية ورؤوس ذهبية',
   'Stainless Steel Railing' => 'درابزين ستانلس ستيل',
   'Stainless steel railing on outdoor granite steps' => 'درابزين ستانلس ستيل على درجات غرانيت خارجية',
+  'White UPVC window frame being measured in a workshop with aluminium profiles, glass sheets and a kitchen cabinet' => 'قياس إطار نافذة UPVC أبيض في ورشة فيها قطاعات ألمنيوم وألواح زجاج وخزانة مطبخ',
+  'Aluminium framed partition with glass panels and a door in a bright office' => 'قاطع بإطار ألمنيوم وألواح زجاجية وباب في مكتب مضيء',
+  'New gypsum board partition with metal studs and a door opening' => 'قاطع جديد من ألواح الجبس بقوائم معدنية وفتحة باب',
+  'Glass shower enclosure with a black frame next to a large bathroom mirror' => 'كابينة استحمام زجاجية بإطار أسود بجانب مرآة حمام كبيرة',
 ],
 ];
