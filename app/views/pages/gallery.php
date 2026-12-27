@@ -17,4 +17,4 @@ component('banner', ['title' => $title, 'crumbs' => $crumbs, 'intro' => $page['i
     <?php endif ?>
   </section>
 </div></div>
-<?php component('contact', ['data' => App\Models\Home::data('contact')]);
+<?php component('cta', ['quote' => true]);

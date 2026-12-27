@@ -1,9 +1,7 @@
 <?php
 use App\Models\{Menus, Services};
-/** @var bool $form  false on a page that already has a contact form */
-$form ??= true;
 ?>
-<footer class="foot"><div class="wrap foot-grid<?= $form ? '' : ' foot-wide' ?>">
+<footer class="foot"><div class="wrap foot-grid">
   <div><?php component('logo') ?>
     <p><?= e(setting('footer_text')) ?></p>
     <ul class="social">
@@ -21,7 +19,6 @@ $form ??= true;
     <li><div><?= icon('pin', 20) ?><span><small>Address</small><?= e(setting('address')) ?></span></div></li>
     <li><div><?= icon('clock', 20) ?><span><small>Working hours</small><?= e(setting('hours')) ?></span></div></li>
   </ul></div>
-  <?php if ($form) { component('form', ['form' => 'short', 'heading' => setting('footer_form')]); } ?>
   <nav class="foot-s" aria-label="Services"><h2>Services</h2><ul><?php foreach (Services::live() as $s): ?><li><a href="/<?= e($s['slug']) ?>"><?= e($s['title']) ?></a></li><?php endforeach ?></ul></nav>
 </div>
 <div class="foot-end"><div class="wrap">© <?= date('Y') ?> <?= e(setting('business_name')) ?>. All rights reserved.</div></div>
