@@ -11,13 +11,34 @@ This guide is for a complete beginner. You do everything in a browser. You do no
 
 ## Part A. See the website on your own computer
 
-1. Open the folder `Alumunium UPVC Website`, then the folder `local`.
+The first time on a new computer, start with [First time on another computer](#first-time-on-another-computer).
+
+1. Open the project folder, then the folder `local`.
 2. Double-click **START-LOCAL-WEBSITE.bat**. A black window opens. Keep it open.
 3. Your browser opens **http://localhost:8080**. This is your website. Only this computer can see it.
 4. The admin panel is at **http://localhost:8080/admin**. The username and password are in the file `LOCAL-LOGIN.txt`.
 5. To stop the website, close the black window.
 
 Changes you make here stay on this computer. They do not go to the live website.
+
+### First time on another computer
+
+The code on GitHub has no database, no passwords and no `LOCAL-LOGIN.txt`. Each computer makes its own. You need Windows and about 10 minutes.
+
+1. Install **XAMPP** with PHP 8 in the normal place, `C:\xampp`.
+2. Download the code from GitHub (the `main` branch), with `git clone` or **Code**, then **Download ZIP**. Do not put it inside `C:\xampp\htdocs`.
+3. Open the folder `local` and double-click **START-LOCAL-WEBSITE.bat**. Keep the black window open. The browser opens the installer.
+4. Every line in part 1 should show a green tick. If the line about pictures (gd) is red, open `C:\xampp\php\php.ini`, change `;extension=gd` to `extension=gd`, save, close the black window and start again.
+5. Make an empty database. Open PowerShell and run:
+
+   ```powershell
+   C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE qmg_local CHARACTER SET utf8mb4"
+   ```
+
+6. In part 2 of the installer type host `localhost`, database `qmg_local` and user `root`. Leave the password empty (this is normal for a new XAMPP).
+7. In part 3 choose your own username and password for the admin panel. Click **Install the website**.
+
+The website now has the same pages, text and photos as the project. Things that somebody changed in the admin panel on another computer are not in the code.
 
 ---
 

@@ -32,6 +32,13 @@ final class Home
             'heading' => ['text', 'Heading'],
             'items' => ['repeat', 'Steps', ['icon' => ['icon', 'Icon', self::ICONS], 'title' => ['text', 'Step'], 'text' => ['textarea', 'Text']]],
         ], 'note' => 'These steps are also shown on every service page.'],
+        'work' => ['name' => 'Our Work (photos)', 'fields' => [
+            'heading' => ['text', 'Heading'],
+            'text' => ['textarea', 'Text'],
+            'photos' => ['images', 'Photos (six look best: two upright and four wide)'],
+            'button_text' => ['text', 'Button text'],
+            'button_url' => ['url', 'Button link'],
+        ], 'note' => 'The names under the photos come from "Gallery".'],
         'why' => ['name' => 'Why Choose Us', 'fields' => [
             'heading' => ['text', 'Heading'],
             'items' => ['repeat', 'Facts', ['icon' => ['icon', 'Icon', self::ICONS], 'title' => ['text', 'Fact'], 'text' => ['text', 'Small text']]],

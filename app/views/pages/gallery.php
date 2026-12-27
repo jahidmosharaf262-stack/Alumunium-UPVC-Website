@@ -4,7 +4,7 @@ $cats = App\Core\Lang::rows(DB::all('SELECT * FROM gallery_categories ORDER BY s
 $items = DB::all('SELECT g.* FROM gallery_items g JOIN media m ON m.id=g.media_id AND m.deleted_at IS NULL WHERE g.deleted_at IS NULL ORDER BY g.sort, g.id');
 $has = array_column($items, 'category_id', 'category_id');
 $filter = setting('gallery_filter') === '1';
-component('banner', ['title' => $title, 'crumbs' => $crumbs, 'intro' => $page['intro']]) ?>
+component('banner', ['title' => $title, 'crumbs' => $crumbs, 'intro' => $page['intro'], 'photo' => $page['banner_id'] ?? null]) ?>
 <div class="sec"><div class="wrap wrap-w">
   <section><h2 class="sr"><?= e(t('Photos')) ?></h2>
     <?php if ($page['content'] !== ''): ?><div class="prose"><?= $page['content'] ?></div><?php endif ?>

@@ -41,6 +41,16 @@ return [
   'maintenance-services-doha-qatar' => ['01-white-iron-railing.jpg', '03-black-iron-railing.jpg', '02-decorated-iron-gate.jpg', '04-steel-railing.jpg'],
 ],
 'intro' => '01-white-arched-door.jpg',
+// Three upright photos beside the first heading of the home page: aluminium, UPVC and glass, as the heading says.
+'first_slide' => ['04-long-white-kitchen.jpg', '04-brown-door-side-glass.jpg', '01-frosted-office-partition.jpg'],
+// "Our Work" on the home page
+'work' => ['01-white-gold-kitchen.jpg', '02-brown-arched-door.jpg', '01-double-glass-door.jpg', '02-decorated-iron-gate.jpg', '02-frosted-shop-partitions.jpg', '03-dark-wood-kitchen.jpg'],
+// Behind the page headings. Only real work that fits the page: aluminium partitions, gypsum and shower glass have no work photo yet.
+'banners' => [
+  'pages' => ['about' => '06-white-gold-kitchen-corner.jpg', 'gallery' => '01-white-gold-kitchen.jpg', 'contact-us' => '01-double-glass-door.jpg', 'get-a-quote' => '07-new-upvc-doors.jpg', 'book-an-appointment' => '03-dark-wood-kitchen.jpg'],
+  'services' => ['glass-partition-doha-qatar' => '01-frosted-office-partition.jpg', 'office-partition-doha-qatar' => '03-glass-partition-with-door.jpg', 'aluminium-glass-doors-doha-qatar' => '01-double-glass-door.jpg',
+    'aluminium-glass-windows-doha-qatar' => '03-window-with-grid.jpg', 'upvc-doors-windows-doha-qatar' => '03-white-double-door.jpg', 'aluminium-kitchen-cabinets-doha-qatar' => '01-white-gold-kitchen.jpg', 'maintenance-services-doha-qatar' => '04-steel-railing.jpg'],
+],
 // Computer-made pictures for places that have no work photo yet. They are in images/illustrations. They only show what the
 // text is about, so they are not added to the gallery or to "Photos of this service". Replace them with real photos in Admin.
 'illustrations' => [

@@ -19,6 +19,7 @@ return [
     ['icon' => 'doc', 'title' => 'Get your free quotation', 'text' => 'We check the details and send you a price for the work, free of charge.'],
     ['icon' => 'users', 'title' => 'Our team completes the work', 'text' => 'We make what you ordered, install it at your home or business, and are here for repairs later.'],
   ]],
+  'work' => ['heading' => 'Our Work', 'text' => 'Some of our kitchens, doors, partitions and iron work.', 'photos' => [], 'button_text' => 'See all photos', 'button_url' => '/gallery'],
   'why' => ['heading' => 'Why Choose Us', 'items' => [
     ['icon' => 'palette', 'title' => 'Any colour, any size', 'text' => 'Aluminium work made to match your room.'],
     ['icon' => 'building', 'title' => 'Homes and commercial spaces', 'text' => 'From one bathroom to a full office floor.'],
