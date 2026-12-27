@@ -129,7 +129,9 @@ If you delete something by mistake, open **Trash**. It stays there for 30 days.
 
 Upload JPG, PNG or WebP. The website makes them smaller by itself. Where there is no photo yet, a drawing with the name of the service is shown.
 
-Use only photos of your own work.
+Four pictures are made by computer, because there was no work photo yet: on About Us, Aluminium Partitions, Gypsum Partitions and Shower Glass & Mirrors. Change them to photos of your own work when you have them.
+
+In the gallery, use only photos of your own work.
 
 ### Take a backup (once a month, and before every update)
 
