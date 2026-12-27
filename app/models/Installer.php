@@ -178,13 +178,14 @@ final class Installer
         }
     }
 
-    /** Loads the owner's photos from app/seeds/images into the media library and gallery. */
+    /** Loads the owner's photos into the media library and gallery. In the upload zip they are in app/seeds/images, in the project folder in images. */
     private static function photos(array $categories, array $captions): array
     {
         $out = [];
         $names = [];
-        $load = static function (string $folder, string $alt) use (&$out, &$names, $captions): array {
-            $files = glob(APP_ROOT . "/seeds/images/$folder/*") ?: [];
+        $from = is_dir(APP_ROOT . '/seeds/images/logo') ? APP_ROOT . '/seeds/images' : dirname(APP_ROOT) . '/images';
+        $load = static function (string $folder, string $alt) use (&$out, &$names, $captions, $from): array {
+            $files = glob("$from/$folder/*") ?: [];
             natcasesort($files);
             foreach ($files as $f) {
                 if (preg_match('/\.(jpe?g|png|webp)$/i', $f)) {
