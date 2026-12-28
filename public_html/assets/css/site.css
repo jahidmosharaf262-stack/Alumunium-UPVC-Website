@@ -213,6 +213,7 @@ a.top-info:hover { text-decoration: underline; }
 .grid a { position: relative; display: block; overflow: hidden; border-radius: var(--round-s); box-shadow: 0 1px 5px var(--shade); } .grid img, .grid .drawing { width: 100%; aspect-ratio: var(--r); object-fit: cover; transition: transform .3s; } .grid a:hover img { transform: scale(1.04); }
 .soon { margin: 20px 0 0; }
 .cap { position: absolute; inset: auto 0 0; padding: 34px 14px 12px; background: linear-gradient(transparent, rgb(0 0 0 / .78)); color: white; line-height: 1.3; opacity: 0; transition: opacity .2s; } .grid a:is(:hover, :focus-visible) .cap { opacity: 1; }
+@media (min-width: 701px) { .sheet .grid:has(li:nth-child(4):last-child) { --h: 200px; } .sheet .grid:has(li:nth-child(4):last-child)::after { content: none; } } /* four photos: two and two */
 .sheet .note { margin-top: 12px; color: var(--color-muted); }
 .map iframe { width: 100%; height: clamp(320px, 30vw, 450px); border: 0; background: var(--color-bg-soft); }
 .thanks { text-align: center; } .thanks .wrap { max-width: 760px; } .thanks .btns { justify-content: center; margin-bottom: 2em; } .thanks-i { display: inline-grid; place-items: center; width: 84px; height: 84px; margin-bottom: 24px; border-radius: 50%; background: var(--color-primary); color: var(--on-primary); }
