@@ -624,7 +624,7 @@ return [
   'Kitchen with dark blue base cabinets and white wall cabinets' => 'مطبخ بخزائن سفلية زرقاء داكنة وخزائن علوية بيضاء',
   'Wood look kitchen with tall cabinets and an island with three stools' => 'مطبخ بمظهر الخشب مع خزائن عالية وجزيرة وثلاثة كراسي',
   'Open white kitchen drawers with metal runners' => 'أدراج مطبخ بيضاء مفتوحة بسكك معدنية',
-  'Walk-in shower with one clear fixed glass panel' => 'دش مفتوح بلوح زجاجي شفاف ثابت',
+  'Frameless walk-in shower with clear glass panels' => 'دش مفتوح بدون إطار بألواح زجاجية شفافة',
   'Corner shower with a silver aluminium frame and sliding frosted doors' => 'كابينة استحمام زاوية بإطار ألمنيوم فضي وأبواب منزلقة من الزجاج المثلج',
   'Wide bathroom mirror with soft light above two washbasins' => 'مرآة حمام عريضة بإضاءة ناعمة فوق مغسلتين',
   'Full height wall mirror in a dressing room' => 'مرآة جدارية بارتفاع كامل في غرفة ملابس',

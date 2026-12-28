@@ -111,7 +111,7 @@ return [
     'sample-aluminium-kitchen-cabinets-4.jpg' => 'Open white kitchen drawers with metal runners',
   ],
   'shower-glass-mirror-doha-qatar' => [
-    'sample-shower-glass-mirror-1.jpg' => 'Walk-in shower with one clear fixed glass panel',
+    'sample-shower-glass-mirror-1.jpg' => 'Frameless walk-in shower with clear glass panels',
     'sample-shower-glass-mirror-2.jpg' => 'Corner shower with a silver aluminium frame and sliding frosted doors',
     'sample-shower-glass-mirror-3.jpg' => 'Wide bathroom mirror with soft light above two washbasins',
     'sample-shower-glass-mirror-4.jpg' => 'Full height wall mirror in a dressing room',
