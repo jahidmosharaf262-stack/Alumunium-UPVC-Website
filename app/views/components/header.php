@@ -17,7 +17,7 @@ $cur = static fn(string $url) => $url === $path ? ' aria-current="page"' : '';
     <?php else: ?><a class="lang" hreflang="ar" href="<?= e(rtrim('/ar' . $other, '/')) ?>" lang="ar" dir="rtl"><span>العربية</span><abbr title="العربية">ع</abbr></a>
     <?php endif ?>
     <a class="find-btn" href="/search" aria-controls="find"><?= icon('search', 26) ?><span class="sr"><?= e(t('Search')) ?></span></a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><?= icon('menu', 28) ?><span class="sr"><?= e(t('Menu')) ?></span></button>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg><span class="sr"><?= e(t('Menu')) ?></span></button>
   </div></div>
   <div class="find" id="find" hidden><div class="wrap"><?php component('search-form', ['id' => 'q-top', 'q' => '']) ?></div></div>
 </header>
