@@ -21,5 +21,5 @@ use App\Models\{Menus, Services};
   </ul></div>
   <nav class="foot-s" aria-label="<?= e(t('Services')) ?>"><h2><?= e(t('Services')) ?></h2><ul><?php foreach (Services::live() as $s): ?><li><a href="/<?= e($s['slug']) ?>"><?= e($s['title']) ?></a></li><?php endforeach ?></ul></nav>
 </div>
-<div class="foot-end"><div class="wrap">© <?= date('Y') ?> <?= e(setting('business_name')) ?>. <?= e(t('All rights reserved.')) ?></div></div>
+<div class="foot-end"><div class="wrap">© <?= date('Y') ?> <?= e(setting('business_name')) ?>. <span><?= e(t('All rights reserved.')) ?></span></div></div>
 </footer>
