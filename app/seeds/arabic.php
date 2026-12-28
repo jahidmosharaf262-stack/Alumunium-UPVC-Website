@@ -81,6 +81,7 @@ return [
   'This date has passed. Please choose today or a later day.' => 'هذا التاريخ قد مضى. يرجى اختيار اليوم أو يوم لاحق.',
   'Please choose a date within the next 12 months.' => 'يرجى اختيار تاريخ خلال الأشهر الـ 12 القادمة.',
   'Please choose a correct time.' => 'يرجى اختيار وقت صحيح.',
+  'This time has passed. Please choose a later time.' => 'هذا الوقت قد مضى. يرجى اختيار وقت لاحق.',
   'Please fill in this box.' => 'يرجى ملء هذا الحقل.',
   'The page was open for a long time. Your details are still here. Please press the button once more.' => 'بقيت الصفحة مفتوحة لفترة طويلة. بياناتك ما زالت هنا. يرجى الضغط على الزر مرة أخرى.',
   'You have sent several requests already. Please wait 15 minutes, or call us or use WhatsApp now.' => 'لقد أرسلت عدة طلبات بالفعل. يرجى الانتظار 15 دقيقة، أو اتصل بنا أو استخدم واتساب الآن.',

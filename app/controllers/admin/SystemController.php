@@ -5,7 +5,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\AdminController as A;
 use App\Core\Database as DB;
-use App\Core\{Auth, HttpError, Session};
+use App\Core\{Auth, HttpError, Session, Zip};
 use App\Models\{Media, Pages};
 
 /** Users, Backup and Trash. */
@@ -127,11 +127,10 @@ final class SystemController
             fclose($h);
             [$type, $name] = ['application/sql', "$name.sql"];
         } else {
-            $zip = new \ZipArchive();
-            $zip->open($tmp, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-            $zip->addFromString('READ-ME.txt', "Pictures of the website. Put them back in public_html/uploads.\n");
-            foreach (glob(Media::dir() . '/*.{webp,ico}', GLOB_BRACE) ?: [] as $f) {
-                $zip->addFile($f, 'uploads/' . basename($f));
+            $zip = new Zip($tmp);
+            $zip->addText('READ-ME.txt', "Pictures of the website. Put them back in public_html/uploads.\n");
+            foreach ([...(glob(Media::dir() . '/*.webp') ?: []), ...(glob(Media::dir() . '/*.ico') ?: [])] as $f) {
+                $zip->addFile('uploads/' . basename($f), $f);
             }
             $zip->close();
             [$type, $name] = ['application/zip', "$name.zip"];

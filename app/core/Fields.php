@@ -69,6 +69,10 @@ final class Fields
                     $s = '/' . trim((string) preg_replace('~^https?://[^/]+~i', '', $s), '/');
                     if ($s === '/' || preg_match('/[\s<>"]/', $s)) {
                         $err[$n] = 'Please enter an address such as /old-page.';
+                    } elseif (preg_match('/[?#]/', $s)) {
+                        $err[$n] = 'Please leave out the part that starts with ? or #.';
+                    } elseif (mb_strlen($s) > 190) {
+                        $err[$n] = 'This address is too long. Please use 190 letters or fewer.';
                     }
                     break;
                 case 'url':
@@ -78,6 +82,9 @@ final class Fields
                             $err[$n] = 'This link is not correct. Use /page-name, https://..., whatsapp or call.';
                         }
                         $s = $u ?: $s;
+                    }
+                    if (mb_strlen($s) > 255) {
+                        $err[$n] = 'This link is too long. Please use 255 letters or fewer.';
                     }
                     $s = mb_substr($s, 0, 255);
                     break;

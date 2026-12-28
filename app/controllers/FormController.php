@@ -70,6 +70,8 @@ final class FormController
             }
             if ($v['time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v['time'])) {
                 $errors['time'] = t('Please choose a correct time.');
+            } elseif ($v['time'] !== '' && $v['date'] === date('Y-m-d') && $v['time'] <= date('H:i')) {
+                $errors['time'] = t('This time has passed. Please choose a later time.');
             }
         }
         if (!$errors) {

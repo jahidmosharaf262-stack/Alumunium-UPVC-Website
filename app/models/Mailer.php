@@ -8,6 +8,17 @@ use App\Core\Config;
 /** Sends plain-text email through SMTP when it is set up, otherwise through the server's own mail(). */
 final class Mailer
 {
+    /** False when no email can leave this website: no SMTP, and only a test computer or a server without mail(). */
+    public static function ready(): bool
+    {
+        return Settings::get('smtp_host') !== '' || (!self::local() && function_exists('mail'));
+    }
+
+    private static function local(): bool
+    {
+        return in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+    }
+
     public static function send(string $to, string $subject, string $body, ?string &$error = null): bool
     {
         $error = null;
@@ -27,7 +38,7 @@ final class Mailer
                 self::smtp($host, $from, $to, implode("\r\n", ["To: <$to>", "Subject: $subj", ...$head]) . "\r\n\r\n" . $data);
                 return true;
             }
-            if (in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+            if (self::local()) {
                 $error = 'This is a local test computer, so email is not sent. It works after you go live, or when SMTP is filled in.';
                 return false;
             }

@@ -71,7 +71,8 @@ final class Kernel
         $raw = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
         if ($method === 'GET' && $raw !== '/' && str_ends_with($raw, '/') && !is_dir(PUBLIC_ROOT . $path)) {
             $qs = $_SERVER['QUERY_STRING'] ?? '';
-            redirect($path . ($qs !== '' ? '?' . $qs : ''), 301);
+            // Encoded again, because browsers read "/\" like "//", which would lead to another website.
+            redirect(implode('/', array_map('rawurlencode', explode('/', $path))) . ($qs !== '' ? '?' . $qs : ''), 301);
         }
         if ($first === 'admin') {
             (new AdminController())->handle(substr($path, 6), $method);

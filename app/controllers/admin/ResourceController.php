@@ -103,8 +103,15 @@ final class ResourceController
             }
         }
         if ($this->key === 'redirects' && !$err) {
-            if ($v['from_path'] === $v['to_path']) {
+            $first = mb_strtolower(explode('/', $v['from_path'])[1]);
+            if ($first === 'ar') {
+                $err['from_path'] = 'Please leave out /ar. One redirect works for English and Arabic.';
+            } elseif (in_array($first, Pages::RESERVED, true)) {
+                $err['from_path'] = 'This address belongs to the website itself, so it cannot be redirected.';
+            } elseif (self::place($v['from_path']) === self::place($v['to_path'])) {
                 $err['to_path'] = 'The two addresses are the same.';
+            } elseif (self::circle($v['from_path'], $v['to_path'], $id)) {
+                $err['to_path'] = 'The new address is itself sent back to the old address, so the page would never open. Please choose a different one.';
             } elseif (DB::val('SELECT id FROM redirects WHERE from_path=? AND id<>?', [$v['from_path'], $id])) {
                 $err['from_path'] = 'There is already a redirect for this address.';
             } elseif (Pages::bySlug(ltrim($v['from_path'], '/')) || \App\Models\Services::bySlug(ltrim($v['from_path'], '/'))) {
@@ -115,6 +122,35 @@ final class ResourceController
             $err['url'] = 'Please enter a link, for example /about.';
         }
         return [$v, $err];
+    }
+
+    /** An address of this website in one way of writing: without domain, /ar, ?, # and a slash at the end. Empty for other websites. */
+    private static function place(string $url): string
+    {
+        $p = parse_url($url);
+        $own = static fn(string $host) => preg_replace('/^www\./', '', strtolower($host));
+        if (!$p || (isset($p['scheme']) && !isset($p['host'])) || (isset($p['host']) && $own($p['host']) !== $own((string) parse_url(setting('site_url'), PHP_URL_HOST)))) {
+            return '';
+        }
+        return '/' . trim((string) preg_replace('~^/ar(?=/|$)~', '', mb_strtolower(rtrim($p['path'] ?? '/', '/'))), '/');
+    }
+
+    /** True when the redirects that already exist lead from the new address back to the old one. */
+    private static function circle(string $from, string $to, int $id): bool
+    {
+        $next = [];
+        foreach (DB::all('SELECT from_path, to_path FROM redirects WHERE id<>?', [$id]) as $r) {
+            $next[self::place($r['from_path'])] = self::place($r['to_path']);
+        }
+        $next[self::place($from)] = self::place($to);
+        $seen = [];
+        for ($at = self::place($from); $at !== '' && isset($next[$at]); $at = $next[$at]) {
+            if (isset($seen[$at])) {
+                return true;
+            }
+            $seen[$at] = true;
+        }
+        return false;
     }
 
     private function save(int $id): void
