@@ -26,9 +26,13 @@ final class AccountController
             $data['error'] = $error;
             http_response_code(422);
         }
+        if ($section === 'forgot' && $post && !Mailer::ready()) {
+            Session::flash('error', 'No link was sent, because email is not set up on this website yet. Please ask another Admin user to give you a new password under Users.');
+            redirect('/admin/forgot');
+        }
         if ($section === 'forgot' && $post) {
             $this->sendReset(mb_strtolower(trim((string) ($_POST['email'] ?? ''))));
-            Session::flash('ok', 'If this email belongs to a user, we have sent a link. It works once, for 60 minutes. Please also check the spam folder.');
+            Session::flash('ok', 'If this email belongs to a user, we have sent a link. It works once, for 60 minutes. Please also check the spam folder. If nothing arrives, ask another Admin user to give you a new password.');
             redirect('/admin/login');
         }
         if ($section === 'reset') {
@@ -43,6 +47,7 @@ final class AccountController
                 $data['error'] = (string) Auth::passwordProblem($p, (string) ($_POST['password2'] ?? ''));
                 if ($data['error'] === '') {
                     Auth::setPassword((int) $r['user_id'], $p);
+                    Auth::remember((array) DB::find('users', (int) $r['user_id'])); // wrong tries by others do not matter for the owner of the email
                     Session::flash('ok', 'Your new password is saved. Please log in.');
                     redirect('/admin/login');
                 }

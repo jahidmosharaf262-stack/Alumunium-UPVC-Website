@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Controllers\Admin\{AccountController, ArabicController, HomeController, LeadController, MediaController, ResourceController, SettingsController, SystemController};
 use App\Core\Database as DB;
 use App\Core\{Auth, Csrf, HttpError, Migrator, Session, View};
+use App\Models\Media;
 
 /** Front door of the admin panel: checks the login, the role and the form token, then hands over. */
 final class AdminController
@@ -27,11 +28,12 @@ final class AdminController
         [$section, $action, $id] = array_pad(array_slice(explode('/', trim($path, '/')), 0, 3), 3, '');
         $post = $method === 'POST';
 
-        if ($post && !Csrf::valid()) {
-            $big = !$_POST && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576;
-            $msg = $big ? 'This file is too large for the server. Please use a smaller photo.' : 'The page was open for too long, so nothing was saved. Please try again.';
+        // PHP throws away everything that was sent when a file is over the limit of the server.
+        $big = $post && !$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576;
+        if ($big || ($post && !Csrf::valid())) {
+            $msg = $big ? 'This file is too large. The limit is ' . Media::limitText() . '. Please use a smaller photo.' : 'The page was open for too long, so nothing was saved. Please try again.';
             if (self::wantsJson()) {
-                self::json(['error' => $msg], 419);
+                self::json(['error' => $msg], $big ? 413 : 419);
             }
             Session::flash('error', $msg);
             $back = (string) parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
@@ -110,10 +112,12 @@ final class AdminController
 
     public static function json(array $data, int $status = 200): void
     {
+        // A warning that PHP printed before the website started would break the answer.
+        while (ob_get_level() > 0 && ob_end_clean()) {
+        }
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        ob_end_flush();
         exit;
     }
 

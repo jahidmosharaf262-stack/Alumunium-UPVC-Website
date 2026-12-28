@@ -4,7 +4,7 @@ use App\Core\{Csrf, View};
 $now = explode('/', trim(App\Core\Kernel::path(), '/'))[1] ?? '';
 $now = ['groups' => 'services', 'categories' => 'gallery', 'photos' => 'gallery', 'redirects' => 'seo'][$now] ?? $now;
 echo View::make('admin/head', ['title' => $title]); ?>
-<body data-token="<?= e(Csrf::token()) ?>"><a class="skip" href="#main">Skip to content</a>
+<body data-token="<?= e(Csrf::token()) ?>" data-max="<?= App\Models\Media::limit() ?>"><a class="skip" href="#main">Skip to content</a>
 <header class="bar"><button type="button" class="burger" aria-expanded="false" aria-controls="side"><?= icon('menu') ?><span class="sr">Menu</span></button><b><?= e(setting('business_name')) ?></b><a href="/" target="_blank"><?= icon('external', 18) ?> <span>View website</span></a></header>
 <div class="shell"><nav class="side" id="side" aria-label="Admin menu"><ul>
 <?php foreach (A::MENU as $k => [$label, $ic, $admin]): if ($admin && $user['role'] !== 'admin') { continue; } ?>

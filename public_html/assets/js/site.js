@@ -94,6 +94,7 @@
     if (f.name === 'phone') { const d = v.replace(/\D/g, '').length; if (d < 7 || d > 15 || /[^\d\s+().-]/.test(v)) return 'Please enter a correct contact number, for example 7052 0350.'; }
     if (f.name === 'date' && f.min && v < f.min) return 'This date has passed. Please choose today or a later day.';
     if (f.name === 'date' && f.max && v > f.max) return 'Please choose a date within the next 12 months.';
+    if (f.name === 'time' && v) { const [day, now] = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Qatar' }).split(' '); if (f.form.elements.date?.value === day && v <= now.slice(0, 5)) return 'This time has passed. Please choose a later time.'; }
     return '';
   };
   const check = (f) => {
@@ -104,7 +105,7 @@
   };
   for (const form of $$('form.form')) {
     const fields = $$('.field input, .field select, .field textarea', form);
-    fields.forEach((f) => f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', () => { if (f.closest('.bad')) check(f); }));
+    fields.forEach((f) => f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', () => { if (f.closest('.bad')) check(f); const time = form.elements.time; if (f.name === 'date' && time?.closest('.bad')) check(time); }));
     form.addEventListener('submit', (e) => {
       const wrong = fields.filter((f) => !check(f));
       $('.form-err', form).textContent = wrong.length ? t('Please check the boxes marked in red.') : '';

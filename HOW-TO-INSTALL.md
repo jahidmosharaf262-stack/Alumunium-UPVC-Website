@@ -184,6 +184,6 @@ Your text, photos, enquiries and passwords stay as they are.
 | "403" or a Hostinger default page | The files are in the wrong folder. `index.php` must be directly inside `public_html`. |
 | "404" at `/install` | The website is already installed. Go to `/admin`. |
 | You forgot your password | Click **Forgot password** on the login page. This needs email (Step 7). |
-| "Too many attempts" at login | Wait 15 minutes. |
+| "Too many attempts" at login | Wait 15 minutes, or log in from a browser that you have used for the admin panel before. Wrong tries by other people do not lock that browser. |
 | No email arrives | Look in Spam, then check Step 7. The message is always saved under **Enquiries**. |
 | The local website does not start | Another program may use port 8080. Restart the computer and try again. |

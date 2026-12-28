@@ -70,11 +70,17 @@ final class Media
 
     public static function limitText(): string
     {
+        return (int) floor(self::limit() / 1048576) . ' MB';
+    }
+
+    /** The largest file in bytes that both this website and the server accept. */
+    public static function limit(): int
+    {
         $ini = static function (string $k): int {
             $v = trim((string) ini_get($k));
             return (int) $v * (['k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower(substr($v, -1))] ?? 1);
         };
-        return (int) floor(min(self::MAX_BYTES, $ini('upload_max_filesize'), $ini('post_max_size') ?: PHP_INT_MAX) / 1048576) . ' MB';
+        return min(self::MAX_BYTES, $ini('upload_max_filesize'), $ini('post_max_size') ?: PHP_INT_MAX);
     }
 
     /** Checks the real content of a file (not its name) and saves clean copies. */

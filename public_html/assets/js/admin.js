@@ -53,8 +53,9 @@
 
   // Uploading, one picture after another
   const upload = async (url, files, status, extra) => {
-    const done = [], bad = [];
+    const done = [], bad = [], max = +document.body.dataset.max;
     for (const [i, f] of [...files].entries()) {
+      if (f.size > max) { bad.push(`"${f.name}" is too large. The limit is ${Math.floor(max / 1048576)} MB.`); continue; }
       status.textContent = `Uploading ${i + 1} of ${files.length}…`;
       const d = new FormData(); d.append('file', f); for (const k in extra) d.append(k, extra[k]);
       const r = await call(url, d); r.error ? bad.push(r.error) : done.push(r);
