@@ -52,11 +52,75 @@ return [
     'aluminium-glass-windows-doha-qatar' => '03-window-with-grid.jpg', 'upvc-doors-windows-doha-qatar' => '03-white-double-door.jpg', 'aluminium-kitchen-cabinets-doha-qatar' => '01-white-gold-kitchen.jpg', 'maintenance-services-doha-qatar' => '04-steel-railing.jpg'],
 ],
 // Computer-made pictures for places that have no work photo yet. They are in images/illustrations. They only show what the
-// text is about, so they are not added to the gallery or to "Photos of this service". Replace them with real photos in Admin.
+// text is about, so they are not added to the gallery. Replace them with real photos in Admin.
 'illustrations' => [
   'making-upvc-window-and-kitchen.jpg' => ['pages', 'about', 'White UPVC window frame being measured in a workshop with aluminium profiles, glass sheets and a kitchen cabinet'],
   'aluminium-framed-partition.jpg' => ['services', 'aluminium-partition-doha-qatar', 'Aluminium framed partition with glass panels and a door in a bright office'],
   'gypsum-board-partition.jpg' => ['services', 'gypsum-partition-doha-qatar', 'New gypsum board partition with metal studs and a door opening'],
   'shower-glass-and-mirror.jpg' => ['services', 'shower-glass-mirror-doha-qatar', 'Glass shower enclosure with a black frame next to a large bathroom mirror'],
+],
+// Computer-made sample pictures, in images/samples. They come after the real photos in "Photos of this service", and the page then
+// says that some images are samples. Never add them to the gallery or to "Our Work". The page knows them by "sample-" in the file name.
+'samples' => [
+  'glass-partition-doha-qatar' => [
+    'sample-glass-partition-1.jpg' => 'Clear glass partition between a living room and a dining room',
+    'sample-glass-partition-2.jpg' => 'Frosted glass partition with steel clips behind three waiting chairs',
+    'sample-glass-partition-3.jpg' => 'Clear glass partition with a hinged glass door in front of a home study',
+    'sample-glass-partition-4.jpg' => 'Close view of a glass partition in a steel floor channel',
+  ],
+  'aluminium-partition-doha-qatar' => [
+    'sample-aluminium-partition-1.jpg' => 'White aluminium framed sliding partition between a kitchen and a living room',
+    'sample-aluminium-partition-2.jpg' => 'Black aluminium grid partition with a double door in a bedroom',
+    'sample-aluminium-partition-3.jpg' => 'Silver aluminium framed room with glass above and white panels below',
+    'sample-aluminium-partition-4.jpg' => 'Close view of a bronze aluminium partition frame with glass and a panel',
+  ],
+  'gypsum-partition-doha-qatar' => [
+    'sample-gypsum-partition-1.jpg' => 'Smooth white gypsum wall with a wooden door in a living room',
+    'sample-gypsum-partition-2.jpg' => 'Gypsum boards being fixed to a metal stud frame',
+    'sample-gypsum-partition-3.jpg' => 'Decorative gypsum wall with lit niches for vases',
+    'sample-gypsum-partition-4.jpg' => 'Hand in a glove filling the joint between two gypsum boards',
+  ],
+  'office-partition-doha-qatar' => [
+    'sample-office-partition-1.jpg' => 'Glass meeting room with black frames in an open office',
+    'sample-office-partition-2.jpg' => 'Manager cabin with an aluminium frame and a frosted glass band',
+    'sample-office-partition-3.jpg' => 'Office corridor with a row of glass fronted rooms',
+    'sample-office-partition-4.jpg' => 'Low partitions between desks in an open office',
+  ],
+  'aluminium-glass-doors-doha-qatar' => [
+    'sample-aluminium-glass-doors-1.jpg' => 'Wide aluminium sliding glass doors opening to a terrace with palm trees',
+    'sample-aluminium-glass-doors-2.jpg' => 'Black aluminium shop entrance with double glass doors and long handles',
+    'sample-aluminium-glass-doors-3.jpg' => 'Silver aluminium hinged glass door open to a balcony',
+    'sample-aluminium-glass-doors-4.jpg' => 'Frameless double glass door at the entrance of a lobby',
+  ],
+  'aluminium-glass-windows-doha-qatar' => [
+    'sample-aluminium-glass-windows-1.jpg' => 'Aluminium sliding window with a view of palm trees',
+    'sample-aluminium-glass-windows-2.jpg' => 'Villa with black aluminium framed windows',
+    'sample-aluminium-glass-windows-3.jpg' => 'Tall fixed aluminium window next to a staircase',
+    'sample-aluminium-glass-windows-4.jpg' => 'Close view of an aluminium sliding window on its track',
+  ],
+  'upvc-doors-windows-doha-qatar' => [
+    'sample-upvc-doors-windows-1.jpg' => 'White UPVC casement window in a bedroom',
+    'sample-upvc-doors-windows-2.jpg' => 'White UPVC double door with solid lower panels',
+    'sample-upvc-doors-windows-3.jpg' => 'Brown wood look UPVC entrance door of a villa',
+    'sample-upvc-doors-windows-4.jpg' => 'Close view of a thick white UPVC window frame',
+  ],
+  'aluminium-kitchen-cabinets-doha-qatar' => [
+    'sample-aluminium-kitchen-cabinets-1.jpg' => 'L-shaped kitchen with light grey aluminium cabinets',
+    'sample-aluminium-kitchen-cabinets-2.jpg' => 'Kitchen with dark blue base cabinets and white wall cabinets',
+    'sample-aluminium-kitchen-cabinets-3.jpg' => 'Wood look kitchen with tall cabinets and an island with three stools',
+    'sample-aluminium-kitchen-cabinets-4.jpg' => 'Open white kitchen drawers with metal runners',
+  ],
+  'shower-glass-mirror-doha-qatar' => [
+    'sample-shower-glass-mirror-1.jpg' => 'Frameless walk-in shower with clear glass panels',
+    'sample-shower-glass-mirror-2.jpg' => 'Corner shower with a silver aluminium frame and sliding frosted doors',
+    'sample-shower-glass-mirror-3.jpg' => 'Wide bathroom mirror with soft light above two washbasins',
+    'sample-shower-glass-mirror-4.jpg' => 'Full height wall mirror in a dressing room',
+  ],
+  'maintenance-services-doha-qatar' => [
+    'sample-maintenance-services-1.jpg' => 'Hand tightening a cabinet hinge with a screwdriver',
+    'sample-maintenance-services-2.jpg' => 'Hands in gloves changing the rollers of an aluminium sliding door',
+    'sample-maintenance-services-3.jpg' => 'Painter rolling beige paint on a wall',
+    'sample-maintenance-services-4.jpg' => 'Hands in gloves laying a floor tile',
+  ],
 ],
 ];

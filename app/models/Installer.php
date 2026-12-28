@@ -130,6 +130,7 @@ final class Installer
         }
         self::illustrations();
         self::workPhotos();
+        self::samples();
     }
 
     /** Puts the pictures from images/illustrations where a page or service has no picture. A chosen picture always stays. */
@@ -142,6 +143,26 @@ final class Installer
             if ($id && $path) {
                 try {
                     DB::update($table, ['image_id' => Media::store($path, $file, $alt)], (int) $id);
+                } catch (UserError $e) {
+                    error_log('Picture skipped: ' . $e->getMessage());
+                }
+            }
+        }
+    }
+
+    /** Adds the sample pictures after the photos of each service. One that was loaded before is left alone, also when it was deleted in admin. */
+    public static function samples(): void
+    {
+        foreach ((require APP_ROOT . '/seeds/photos.php')['samples'] as $slug => $files) {
+            foreach ($files as $file => $alt) {
+                $s = DB::one('SELECT id, gallery FROM services WHERE slug=?', [$slug]);
+                $path = array_values(array_filter([APP_ROOT . "/seeds/images/samples/$file", dirname(APP_ROOT) . "/images/samples/$file"], 'is_file'))[0] ?? null;
+                if (!$s || !$path || DB::val('SELECT id FROM media WHERE original_name=? LIMIT 1', [$file])) {
+                    continue;
+                }
+                try {
+                    $id = Media::store($path, $file, $alt);
+                    DB::update('services', ['gallery' => json_encode([...array_map('intval', json_list($s['gallery'])), $id])], (int) $s['id']);
                 } catch (UserError $e) {
                     error_log('Picture skipped: ' . $e->getMessage());
                 }

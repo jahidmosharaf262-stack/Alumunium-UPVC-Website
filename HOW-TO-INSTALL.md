@@ -152,6 +152,8 @@ Upload JPG, PNG or WebP. The website makes them smaller by itself. Where there i
 
 Four pictures are made by computer, because there was no work photo yet: on About Us, Aluminium Partitions, Gypsum Partitions and Shower Glass & Mirrors. Change them to photos of your own work when you have them.
 
+Every service page also has four sample pictures made by computer. They come after your real photos under **Photos of this service**, and a small line there says that some images are samples. To change one, open it in the **Media library** and replace it with your own photo. The line goes away when no sample is left.
+
 In the gallery, use only photos of your own work.
 
 ### Take a backup (once a month, and before every update)

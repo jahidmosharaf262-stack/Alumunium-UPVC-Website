@@ -6,6 +6,8 @@ $benefits = json_list($s['benefits']);
 $faq = json_list($s['faq']);
 $photos = array_values(array_filter(array_map('intval', json_list($s['gallery'])), static fn($i) => $i && Media::get($i)));
 $names = $photos ? array_column(\App\Core\Database::all('SELECT media_id, caption FROM gallery_items WHERE deleted_at IS NULL AND media_id IN (' . implode(',', $photos) . ')'), 'caption', 'media_id') : [];
+// The sample pictures the website came with. Once a real photo replaces one, it has another file name.
+$samples = array_filter($photos, static fn($i) => str_starts_with((string) Media::get($i)['original_name'], 'sample-'));
 $related = Services::pick(json_list($s['related']));
 $steps = Home::data('steps');
 $main = $s['image_id'] ? Media::get((int) $s['image_id']) : null;
@@ -19,6 +21,7 @@ component('banner', ['title' => $title, 'crumbs' => $crumbs, 'photo' => $s['bann
     <?php if ($benefits): ?><h2 class="bar"><?= e(t('Benefits')) ?></h2><dl class="bens"><?php foreach ($benefits as $b): ?><div><dt><?= e($b['title'] ?? '') ?></dt><dd><?= e($b['text'] ?? '') ?></dd></div><?php endforeach ?></dl><?php endif ?>
     <h2 class="bar"><?= e(t('Photos of this service')) ?></h2>
     <?php if ($photos): component('gallery-grid', ['items' => array_map(static fn($i) => ['media_id' => $i, 'caption' => $names[$i] ?? '', 'alt' => ''], $photos)]);
+      if ($samples): ?><p class="note"><?= e(t('Some images are samples. Ask us for photos of our finished work.')) ?></p><?php endif;
     else: ?><p><?= strtr(e(t('Photos coming soon. See more work in our {link}gallery{/link}.')), ['{link}' => '<a href="' . e(Pages::url('gallery')) . '">', '{/link}' => '</a>']) ?></p><?php endif ?>
     <h2 class="bar"><?= e($steps['heading'] ?? t('How It Works')) ?></h2>
     <ol class="ticks nums"><?php foreach ($steps['items'] ?? [] as $i): ?><li><span><b><?= e($i['title'] ?? '') ?>.</b> <?= e($i['text'] ?? '') ?></span></li><?php endforeach ?></ol>
