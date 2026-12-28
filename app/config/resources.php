@@ -27,7 +27,7 @@ return [
             'intro' => ['html', 'Introduction'],
             'works' => ['list', 'What we do', ['add' => 'Add a line']],
             'benefits' => ['repeat', 'Benefits', ['title' => ['text', 'Benefit'], 'text' => ['textarea', 'Explanation']]],
-            'gallery' => ['images', 'Photos of this service'],
+            'gallery' => ['images', 'Photos of this service (the samples come last, replace them with your own photos when you have them)'],
             'faq' => ['repeat', 'Questions and answers', ['q' => ['text', 'Question'], 'a' => ['textarea', 'Answer']]],
             'related' => ['services', 'Related services (tick three)'],
         ],
