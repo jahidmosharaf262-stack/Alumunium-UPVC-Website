@@ -108,6 +108,13 @@ function tel_link(): string
 function wa_link(string $service = '', ?string $text = null): string
 {
     $text ??= $service !== '' ? t('Hello, I need a quotation for {service}.', ['service' => $service]) : t('Hello, I need a quotation.');
+    // Servers refuse an address that is too long, and one Arabic letter takes six signs. The whole message is saved in admin.
+    if (strlen(rawurlencode($text)) > 3000) {
+        for ($n = $i = 0, $c = mb_str_split($text); $n < 2980; $i++) {
+            $n += strlen(rawurlencode($c[$i]));
+        }
+        $text = implode('', array_slice($c, 0, $i - 1)) . "\u{2026}";
+    }
     return 'https://wa.me/' . phone_digits(setting('whatsapp')) . '?text=' . rawurlencode($text);
 }
 

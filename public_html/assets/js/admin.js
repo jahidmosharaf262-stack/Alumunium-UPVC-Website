@@ -202,7 +202,7 @@
         const m = round((dims > 0 ? v('w') * f : 1) * (dims > 1 ? v('h') * f : 1) * v('qty'), 3), a = round(m * round(v('rate'), 2), 2); sub = round(sub + a, 2);
         $('.ql-n', li).textContent = n + 1; $('.ql-a', li).textContent = money(a); $('.ql-m', li).textContent = m && dims ? `= ${m} ${short}` : '';
       });
-      const type = $('#q-dt').value, d = num($('#q-discount').value), off = type === 'amount' ? Math.min(sub, round(d, 2)) : type === 'percent' ? round(sub * Math.min(100, d) / 100, 2) : 0, tax = round((sub - off) * num($('#q-tax_percent').value) / 100, 2);
+      const type = $('#q-dt').value, d = round(num($('#q-discount').value), 2), off = type === 'amount' ? Math.min(sub, d) : type === 'percent' ? round(sub * Math.min(100, d) / 100, 2) : 0, tax = round((sub - off) * round(num($('#q-tax_percent').value), 2) / 100, 2);
       $('#q-discount').closest('.fld').hidden = type === 'none';
       out('sub', money(sub)); out('off', (off ? '- ' : '') + money(off)); out('tax', money(tax)); out('total', `${$('#q-currency').value} ${money(round(sub - off + tax, 2))}`.trim());
     };

@@ -785,7 +785,7 @@ return [
     'Old address' => 'العنوان القديم',
     'Example: /old-page' => 'مثال: ⁦/old-page⁩',
     'New address' => 'العنوان الجديد',
-    'Example: /contact-us' => 'مثال: ⁦/contact-us⁩',
+    'Example: /contact-us, or whatsapp or call' => 'مثال: ⁦/contact-us⁩، أو whatsapp أو call',
     'No link was sent, because email is not set up on this website yet. Please ask another Admin user to give you a new password under Users.' => 'لم يُرسل أي رابط لأن البريد غير مُعدّ في هذا الموقع بعد. اطلب من مدير آخر أن يعطيك كلمة مرور جديدة من «المستخدمون».',
     'If this email belongs to a user, we have sent a link. It works once, for 60 minutes. Please also check the spam folder. If nothing arrives, ask another Admin user to give you a new password.' => 'إذا كان هذا البريد لمستخدم مسجل فقد أرسلنا رابطًا. يعمل مرة واحدة لمدة 60 دقيقة. تحقق أيضًا من البريد غير المرغوب فيه. وإذا لم يصل شيء فاطلب كلمة مرور جديدة من مدير آخر.',
     'This link has expired or was already used. Please ask for a new one.' => 'انتهت صلاحية هذا الرابط أو سبق استخدامه. يرجى طلب رابط جديد.',

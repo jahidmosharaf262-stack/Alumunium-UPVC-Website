@@ -36,6 +36,16 @@ final class Services
         return array_values(array_filter(array_map(static fn($i) => self::liveById((int) $i), $ids)));
     }
 
+    /** For the boxes in admin: every service, the chosen ones first. A chosen service stays chosen while it is a draft or in the trash. */
+    public static function choices(array $ids): array
+    {
+        $all = array_column(DB::all('SELECT id, title, status, deleted_at FROM services ORDER BY sort, id'), null, 'id');
+        $on = array_column(array_filter(array_map(static fn($i) => $all[$i] ?? null, $ids)), null, 'id');
+        $list = $on + array_filter($all, static fn($s) => $s['deleted_at'] === null);
+        usort($list, static fn($a, $b) => ($a['deleted_at'] !== null) <=> ($b['deleted_at'] !== null)); // the trash last, it is not shown
+        return $list;
+    }
+
     /** @return array<string,array> group name => services */
     public static function grouped(): array
     {

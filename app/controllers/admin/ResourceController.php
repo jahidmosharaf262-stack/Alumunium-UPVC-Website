@@ -52,7 +52,7 @@ final class ResourceController
         foreach ($this->r['fields'] as $n => $f) {
             $b[$n] = match ($f[0]) {
                 'list', 'repeat', 'images', 'services' => [],
-                'checkbox' => 1,
+                'checkbox' => empty($f[2]['off']) ? 1 : 0,
                 'select' => array_key_first(is_callable($f[2]['options']) ? $f[2]['options']() : $f[2]['options']),
                 default => '',
             };
@@ -127,6 +127,9 @@ final class ResourceController
     /** An address of this website in one way of writing: without domain, /ar, ?, # and a slash at the end. Empty for other websites. */
     private static function place(string $url): string
     {
+        if (in_array(strtolower($url), ['whatsapp', 'call'], true)) {
+            return '';
+        }
         $p = parse_url($url);
         $own = static fn(string $host) => preg_replace('/^www\./', '', strtolower($host));
         if (!$p || (isset($p['scheme']) && !isset($p['host'])) || (isset($p['host']) && $own($p['host']) !== $own((string) parse_url(setting('site_url'), PHP_URL_HOST)))) {

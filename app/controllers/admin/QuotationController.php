@@ -101,7 +101,7 @@ final class QuotationController
         if ($q['name'] === '') {
             $err['name'] = 'Please enter the name of the customer.';
         }
-        if ($q['phone'] !== '' && (strlen(phone_digits($q['phone'])) < 8 || strlen(phone_digits($q['phone'])) > 15)) {
+        if ($q['phone'] !== '' && (strlen(phone_digits($q['phone'])) < 7 || strlen(phone_digits($q['phone'])) > 15)) {
             $err['phone'] = 'Please enter a correct contact number, for example 7052 0350.';
         }
         if (!$q['issued']) {
@@ -114,7 +114,7 @@ final class QuotationController
             if ($n === null || (($k === 'tax_percent' || $q['discount_type'] === 'percent') && $n > 100)) {
                 $err[$k] = 'Please enter a correct number.';
             }
-            $q[$k] = $n ?? $s($k, 20);
+            $q[$k] = $n === null ? $s($k, 20) : round($n, 2); // two decimals, as they are saved
         }
         if ($q['tax_percent'] > 0 && $q['tax_label'] === '') {
             $err['tax_label'] = 'Please write what this tax is called.';
