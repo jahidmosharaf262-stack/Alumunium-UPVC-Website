@@ -18,6 +18,7 @@ return [
     'View website' => 'عرض الموقع',
     'My account' => 'حسابي',
     'Admin menu' => 'قائمة لوحة التحكم',
+    'Shortcuts' => 'اختصارات',
     'Dashboard' => 'الرئيسية',
     'Customers' => 'العملاء',
     'Enquiries' => 'الاستفسارات',

@@ -10,11 +10,36 @@
   };
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-  $('.burger')?.addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', $('.side').classList.toggle('open')));
-
   // The menu keeps its place, and the present page is always in sight
   const side = $('.side'), here = $('.side [aria-current]');
   if (side && here && matchMedia('(min-width: 901px)').matches) { const y = here.offsetTop - side.clientHeight / 2; if (here.offsetTop + here.offsetHeight > side.clientHeight) side.scrollTop = y; }
+
+  // The menu of a phone slides in. A tap beside it or Escape closes it.
+  const shade = $('.shade'), openers = $$('[data-menu]');
+  if (side && shade) {
+    let from;
+    const menu = (on) => {
+      side.classList.toggle('open', on); document.body.classList.toggle('menu-open', on); shade.hidden = !on; openers.forEach((b) => b.setAttribute('aria-expanded', on));
+      if (on) (here || $('a', side)).focus(); else from?.focus({ preventScroll: true });
+    };
+    openers.forEach((b) => b.addEventListener('click', () => { const on = !side.classList.contains('open'); if (on) from = b; menu(on); }));
+    shade.addEventListener('click', () => menu(false));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && side.classList.contains('open')) menu(false); });
+  }
+  const tab = $('.tabs [aria-current]'); if (tab) tab.parentNode.scrollLeft += tab.getBoundingClientRect().left + tab.offsetWidth / 2 - innerWidth / 2;
+
+  // Movement, only for people who have not switched it off on their device
+  const lively = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  setTimeout(() => document.documentElement.classList.add('still'), 1200); // a row that is moved must not play its entrance again
+  if (lively) $$('.stats b').forEach((b) => {
+    const n = +b.textContent, t0 = performance.now(); if (!(n > 1)) return;
+    const step = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / 700)); b.textContent = Math.round(n * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  const slide = (rows, change) => {
+    const old = new Map(rows.map((r) => [r, r.getBoundingClientRect()])); change(); if (!lively) return;
+    old.forEach((o, r) => { const now = r.getBoundingClientRect(), x = o.left - now.left, y = o.top - now.top; if (r.isConnected && (x || y)) r.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); });
+  };
 
   // Show what is typed in a password box
   $$('input[type=password]').forEach((f) => {
@@ -26,7 +51,8 @@
 
   // Unsaved changes
   let dirty = false;
-  $$('form[data-dirty]').forEach((f) => { f.addEventListener('input', () => { dirty = true; }); f.addEventListener('submit', (e) => { if (!e.submitter?.formTarget) dirty = false; }); });
+  $$('form[data-dirty]').forEach((f) => { f.addEventListener('input', () => { dirty = true; }); f.addEventListener('submit', (e) => { if (e.submitter?.formTarget) return; dirty = false; e.submitter?.classList.add('busy'); }); });
+  addEventListener('pageshow', () => $$('.busy').forEach((b) => b.classList.remove('busy')));
   addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
   // "Are you sure?"
@@ -44,7 +70,7 @@
   const move = (b) => {
     const li = b.closest('li'), up = b.hasAttribute('data-up') || b.hasAttribute('data-left');
     const o = up ? li.previousElementSibling : li.nextElementSibling; if (!o) return false;
-    up ? o.before(li) : o.after(li); b.focus(); return true;
+    slide([li, o], () => (up ? o.before(li) : o.after(li))); b.focus({ preventScroll: true }); return true;
   };
   let wait;
   $$('[data-sort]').forEach((ul) => ul.addEventListener('click', (e) => {
@@ -59,8 +85,9 @@
     if (b.hasAttribute('data-add')) {
       const box = b.closest('fieldset'), ul = $('.rep', box);
       ul.insertAdjacentHTML('beforeend', $('template', box).innerHTML.replaceAll('__i__', 'n' + Date.now()));
+      if (lively) ul.lastElementChild.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
       $('input, textarea, select', ul.lastElementChild)?.focus();
-    } else if (b.hasAttribute('data-rm')) b.closest('li').remove(); else move(b);
+    } else if (b.hasAttribute('data-rm')) { const li = b.closest('li'); slide([...li.parentNode.children].filter((x) => x !== li), () => li.remove()); } else move(b);
     dirty = true;
   });
 
