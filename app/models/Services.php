@@ -49,7 +49,7 @@ final class Services
     public static function bySlug(string $slug): ?array
     {
         $s = DB::one("SELECT * FROM services WHERE slug=? AND status='published' AND deleted_at IS NULL", [$slug]);
-        return $s ? Lang::row($s) : null;
+        return $s ? ['name_en' => $s['title']] + Lang::row($s) : null;
     }
 
     public static function label(array $s): string

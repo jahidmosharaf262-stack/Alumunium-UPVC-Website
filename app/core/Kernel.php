@@ -100,7 +100,7 @@ final class Kernel
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
         header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; "
-            . "script-src 'self' 'nonce-" . nonce() . "' https://www.googletagmanager.com https://connect.facebook.net https://*.clarity.ms; "
+            . "script-src 'self' 'nonce-" . nonce() . "' https://www.googletagmanager.com https://connect.facebook.net https://analytics.tiktok.com https://*.clarity.ms; "
             . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
             . "img-src 'self' data: https:; connect-src 'self' https:; frame-src https://www.google.com https://maps.google.com https://www.googletagmanager.com");
         if (is_https()) {

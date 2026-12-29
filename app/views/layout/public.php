@@ -46,7 +46,7 @@ $track = isset($GLOBALS['preview']) ? [] : array_filter(array_keys(App\Models\Tr
 <?php foreach ($meta['schema'] as $s): ?>
 <script type="application/ld+json"><?= json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach ?>
-<?php component('tracking') ?>
+<?php component('tracking', ['meta' => $meta]) ?>
 </head>
 <body>
 <a class="skip" href="#main"><?= e(t('Skip to content')) ?></a>

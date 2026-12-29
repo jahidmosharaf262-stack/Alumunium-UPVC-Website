@@ -143,7 +143,7 @@ Log in at `/admin`. Press **Save** after each change.
 | The words of the Arabic website | Arabic text |
 | Customer messages and bookings | Enquiries, Appointments |
 | Titles and descriptions in Google | SEO |
-| Meta Pixel, Conversions API, Tag Manager, Google Analytics, Clarity | Tags & tracking |
+| Meta Pixel, Conversions API, TikTok Pixel, Tag Manager, Google Analytics, Clarity | Tags & tracking |
 | Quotations with a PDF for WhatsApp | Quotations |
 | Your own prices, units, tax and terms for quotations | Quotations, then Rates and units |
 | English or Arabic admin panel | The button with the globe at the top |

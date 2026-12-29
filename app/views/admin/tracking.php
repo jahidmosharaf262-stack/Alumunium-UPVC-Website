@@ -8,6 +8,7 @@ $count = count(array_filter(array_keys(Tracking::TOOLS), [Tracking::class, 'on']
 <h1>Tags &amp; tracking</h1>
 <p class="help">Connect your advertising and statistics tools here. Paste an ID, switch the tool on and press Save. A tool without an ID does nothing. <b><?= $count ? "$count of " . count(Tracking::TOOLS) . ' tools are running.' : 'No tool is running yet.' ?></b></p>
 <?php if ($errors): ?><p class="msg msg-error" role="alert">Nothing was saved yet. Please check the boxes marked in red.</p><?php endif ?>
+<?php if (Tracking::on('gtm') && array_filter(['pixel', 'tiktok', 'ga', 'clarity'], [Tracking::class, 'on'])): ?><p class="msg">Tag Manager is running together with other tools on this page. Do not add those same tools inside your Tag Manager too, or everything is counted twice.</p><?php endif ?>
 <form method="post" action="/admin/tracking/save" data-dirty><?= Csrf::field() ?>
 <div class="tools">
 <?php foreach (T::CARDS as $k => [$name, $what, $ic, $tone, $where, $fields]): $on = Tracking::on($k); $ready = Tracking::ready($k); ?>
@@ -24,8 +25,10 @@ $count = count(array_filter(array_keys(Tracking::TOOLS), [Tracking::class, 'on']
   <details><summary>Where do I find it?</summary><p>search.google.com/search-console &gt; Add property &gt; URL prefix &gt; HTML tag.</p></details></section>
 </div>
 <section class="panel"><h2>Events</h2><p class="help">An event is something a visitor does. Switch off what you do not want to count. The switches work for all tools that are running.</p>
-<ul class="events"><?php foreach (Tracking::EVENTS as $k => [$label, $what, $name, $meta, $server]): ?><li><div><b><?= $label ?></b><small><?= $what ?></small></div><div class="names"><code><?= $name ?></code><code class="fb"><?= $meta ?></code><?php if ($server): ?><span class="tag t-contacted">Also by CAPI</span><?php endif ?></div><?php $sw("event_$k", $label, $v["event_$k"] === '1') ?></li><?php endforeach ?></ul>
-<p class="help"><small>The first name is used in Google and Clarity, the second in Meta. If you switch off "Page view", Clarity and Tag Manager still see the visits, because they count them by themselves.</small></p></section>
+<ul class="events"><?php foreach (Tracking::EVENTS as $k => [$label, $what, $name, $meta, $server, $tt]): ?><li><div><b><?= $label ?></b><small><?= $what ?></small></div><div class="names"><code><?= $name ?></code><code class="fb"><?= $meta ?></code><code class="tt"><?= $tt ?></code><?php if ($server): ?><span class="tag t-contacted">Also by CAPI</span><?php endif ?></div><?php $sw("event_$k", $label, $v["event_$k"] === '1') ?></li><?php endforeach ?></ul>
+<p class="help"><small>The first name is used in Google and Clarity, the second in Meta, the third in TikTok. If you switch off "Page view", Clarity and Tag Manager still see the visits, because they count them by themselves.</small></p></section>
 <div class="save"><button class="b b-main b-big">Save</button></div></form>
+<section class="panel"><h2>Data layer for Tag Manager</h2><p class="help">Only needed if you use Google Tag Manager. In Tag Manager, make a Custom Event trigger with the first name of an event above, and a Data Layer Variable for each name below. Names and phone numbers of customers are never put here.</p>
+<ul class="events layer"><?php foreach (Tracking::LAYER as $k => $what): ?><li><code><?= $k ?></code><div><small><?= $what ?></small></div></li><?php endforeach ?></ul></section>
 <form method="post" action="/admin/tracking/test" class="panel"><?= Csrf::field() ?><h2>Test the Conversions API</h2><p>In Meta Events Manager open <b>Test events</b>, copy the code and paste it here. The test does not count as a real customer.</p><div class="row"><label class="sr" for="code">Test code</label><input id="code" name="code" maxlength="30" placeholder="TEST12345" autocomplete="off"><button class="b">Send a test event</button></div></form>
 <p class="msg">When you start using a tool, please name it in your <a href="/admin/pages">Privacy Policy</a>, so visitors know about it.</p>
