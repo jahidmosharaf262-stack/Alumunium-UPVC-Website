@@ -123,7 +123,7 @@ final class FormController
         $wa = '*' . t($appointment ? 'Appointment request' : 'Quotation request') . "*\n" . implode("\n", array_map(static fn($k, $x) => '*' . t($k) . ":* $x", array_keys($lines), $lines));
         Session::set('thanks', ['type' => $form, 'name' => $v['name'], 'whatsapp' => $wa]);
 
-        $event = [$appointment ? 'appointment' : 'enquiry', array_filter(['service' => $name]), bin2hex(random_bytes(12))];
+        $event = [$appointment ? 'appointment' : 'enquiry', array_filter(['service' => $name, 'form_type' => $form]), bin2hex(random_bytes(12))];
         Session::set('track', $event);
 
         $subject = ($appointment ? 'New appointment request' : 'New enquiry') . ' from ' . $v['name'] . ($name !== '' ? " - $name" : '');

@@ -16,6 +16,8 @@ final class TrackingController
             'pixel_id' => ['text', 'Meta Pixel ID', ['max' => 30, 'hint' => 'Numbers only, for example 123456789012345.']]]],
         'capi' => ['Conversions API (CAPI)', 'Your server tells Meta about new enquiries, appointments and clicks, also when the browser blocks the pixel. Nothing is counted twice.', 'server', 'indigo', 'Meta Events Manager > your pixel > Settings > Conversions API > Generate access token. It uses the Pixel ID above.', [
             'capi_token' => ['password', 'Access token', ['max' => 500, 'hint' => 'Saved in coded form and never shown again. Do not send it to anyone.']]]],
+        'tiktok' => ['TikTok Pixel', 'Shows TikTok ads who visits your website and who becomes a customer.', 'play', 'pink', 'TikTok Ads Manager > Tools > Events > your web pixel. The Pixel ID is under its name.', [
+            'tiktok_id' => ['text', 'TikTok Pixel ID', ['max' => 30, 'hint' => 'About 20 capital letters and numbers.']]]],
         'gtm' => ['Google Tag Manager', 'One container for all other tags, so you can add them without changing the website.', 'tag', 'teal', 'tagmanager.google.com > your container. The ID is at the top right.', [
             'gtm_id' => ['text', 'Container ID', ['max' => 30, 'hint' => 'Starts with GTM-']]]],
         'ga' => ['Google Analytics 4', 'How many people visit, where they come from and what they do.', 'chart', 'orange', 'analytics.google.com > Admin > Data streams > your website > Measurement ID.', [
@@ -24,7 +26,7 @@ final class TrackingController
             'clarity_id' => ['text', 'Project ID', ['max' => 20, 'hint' => 'Small letters and numbers, for example abcd1234ef.']]]],
     ];
 
-    private const CHECK = ['ga_id' => '/^G-[A-Z0-9]{4,20}$/', 'gtm_id' => '/^GTM-[A-Z0-9]{4,20}$/', 'gsc_code' => '/^[\w\-=]{10,120}$/', 'pixel_id' => '/^\d{8,20}$/', 'clarity_id' => '/^[a-z0-9]{6,20}$/'];
+    private const CHECK = ['ga_id' => '/^G-[A-Z0-9]{4,20}$/', 'gtm_id' => '/^GTM-[A-Z0-9]{4,20}$/', 'gsc_code' => '/^[\w\-=]{10,120}$/', 'pixel_id' => '/^\d{8,20}$/', 'tiktok_id' => '/^[A-Z0-9]{16,30}$/', 'clarity_id' => '/^[a-z0-9]{6,20}$/'];
 
     public function handle(string $action, bool $post): void
     {
@@ -48,6 +50,7 @@ final class TrackingController
             }
             $new['ga_id'] = strtoupper($new['ga_id']);
             $new['gtm_id'] = strtoupper($new['gtm_id']);
+            $new['tiktok_id'] = strtoupper($new['tiktok_id']);
             $new['clarity_id'] = strtolower($new['clarity_id']);
             foreach (self::CHECK as $k => $re) {
                 if ($new[$k] !== '' && !preg_match($re, $new[$k])) {

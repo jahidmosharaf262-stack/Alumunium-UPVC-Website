@@ -16,6 +16,7 @@ final class PublicController
             'sitemap.xml' => $this->sitemap(),
             'robots.txt' => $this->robots(),
             'thank-you' => $this->thanks(),
+            'thank-you/whatsapp' => $this->whatsapp(),
             'search' => $this->search(),
             default => preg_match('~^quote/([a-f0-9]{32})$~', $slug, $m) ? $this->quote($m[1]) : $this->page($slug),
         };
@@ -57,6 +58,7 @@ final class PublicController
             'title' => $p['seo_title'] ?: $p['title'] . ' | ' . setting('business_name'),
             'description' => $p['seo_description'] ?: $p['intro'],
             'path' => '/' . $p['slug'],
+            'type' => $p['template'],
             'image_id' => (int) $p['seo_image_id'] ?: (int) $p['image_id'],
             'noindex' => $preview || $p['noindex'],
             'schema' => array_filter([in_array($p['template'], ['home', 'contact'], true) ? self::business() : null, $home ? null : self::breadcrumb($data['crumbs'])]),
@@ -74,6 +76,8 @@ final class PublicController
             'image_id' => (int) $s['seo_image_id'] ?: (int) $s['image_id'],
             'noindex' => $preview || $s['noindex'],
             'service' => $s['title'],
+            'type' => 'service',
+            'service_en' => $s['name_en'] ?? $s['title'],
             'events' => [['service', ['service' => $s['name_en'] ?? $s['title']], '']],
             'schema' => [[
                 '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['seo_description'] ?: $s['card_text'], 'url' => abs_url(Lang::path('/' . $s['slug'])),
@@ -85,7 +89,7 @@ final class PublicController
 
     public static function layout(string $body, array $meta): string
     {
-        return Lang::links(View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '', 'events' => []]]));
+        return Lang::links(View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '', 'type' => 'page', 'events' => []]]));
     }
 
     private static function address(): array
@@ -118,14 +122,22 @@ final class PublicController
         header('X-Robots-Tag: noindex');
         $t = Session::exists() ? Session::get('thanks') : null;
         $event = Session::pull('track'); // once, so that a reload does not count again
-        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => t('Thank You') . ' | ' . setting('business_name'), 'description' => t('We have received your request.'), 'path' => '/thank-you', 'noindex' => true, 'events' => $event ? [$event] : []]);
+        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => t('Thank You') . ' | ' . setting('business_name'), 'description' => t('We have received your request.'), 'path' => '/thank-you', 'type' => 'thank_you', 'noindex' => true, 'events' => $event ? [$event] : []]);
+    }
+
+    /** Opens WhatsApp with the details of the request. They are not in the page itself, because tracking tools read the links people click. */
+    private function whatsapp(): void
+    {
+        header('X-Robots-Tag: noindex');
+        $t = Session::exists() ? Session::get('thanks') : null;
+        redirect(wa_link('', $t['whatsapp'] ?? null));
     }
 
     private function search(): void
     {
         header('X-Robots-Tag: noindex');
         $q = is_string($_GET['q'] ?? null) ? trim(mb_substr(mb_scrub($_GET['q']), 0, 80)) : '';
-        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => t('Search') . ' | ' . setting('business_name'), 'description' => t('Search the website.'), 'path' => '/search', 'noindex' => true, 'events' => $q !== '' ? [['search', ['search_term' => $q], '']] : []]);
+        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => t('Search') . ' | ' . setting('business_name'), 'description' => t('Search the website.'), 'path' => '/search', 'type' => 'search', 'noindex' => true, 'events' => $q !== '' ? [['search', ['search_term' => $q], '']] : []]);
     }
 
     private function sitemap(): void
