@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Database as DB;
 use App\Core\{Csrf, HttpError, Lang, Session};
-use App\Models\{Mailer, Services};
+use App\Models\{Mailer, Services, Tracking};
 
 /** Receives the three public forms. The request is saved first; email comes after and may fail safely. */
 final class FormController
@@ -18,8 +18,26 @@ final class FormController
         match ($path) {
             '/enquiry' => $this->receive(false),
             '/appointment' => $this->receive(true),
+            '/track' => $this->click(),
             default => throw new HttpError('', 404),
         };
+    }
+
+    /** A click on WhatsApp, call or email. The browser reports it, and the server passes it on to Meta. */
+    private function click(): void
+    {
+        $key = $_POST['event'] ?? '';
+        $id = $_POST['id'] ?? '';
+        $from = (string) parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST);
+        $own = $from !== '' && $from === (string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+        if ($own && Tracking::on('capi') && in_array($key, ['whatsapp', 'call', 'email'], true) && is_string($id) && preg_match('/^[a-f0-9]{24}$/', $id)) {
+            DB::run("DELETE FROM rate_limits WHERE bucket='track' AND created_at<?", [date('Y-m-d H:i:s', time() - 3600)]);
+            if ((int) DB::val("SELECT COUNT(*) FROM rate_limits WHERE bucket='track' AND ip_hash=?", [ip_hash()]) < 30) {
+                DB::insert('rate_limits', ['bucket' => 'track', 'ip_hash' => ip_hash(), 'created_at' => now()]);
+                Tracking::server($key, $id, Tracking::pageUrl(is_string($_POST['page'] ?? null) ? $_POST['page'] : '/'), ['content_name' => $key]);
+            }
+        }
+        http_response_code(204);
     }
 
     /** Phones with an Arabic keyboard can type the digits as ٠١٢٣ or ۰۱۲۳. */
@@ -105,12 +123,16 @@ final class FormController
         $wa = '*' . t($appointment ? 'Appointment request' : 'Quotation request') . "*\n" . implode("\n", array_map(static fn($k, $x) => '*' . t($k) . ":* $x", array_keys($lines), $lines));
         Session::set('thanks', ['type' => $form, 'name' => $v['name'], 'whatsapp' => $wa]);
 
+        $event = [$appointment ? 'appointment' : 'enquiry', array_filter(['service' => $name]), bin2hex(random_bytes(12))];
+        Session::set('track', $event);
+
         $subject = ($appointment ? 'New appointment request' : 'New enquiry') . ' from ' . $v['name'] . ($name !== '' ? " - $name" : '');
         $body = "$subject\n\n$text\n\nSent from: " . abs_url($from) . "\nTime: " . date('j M Y, g:i a') . "\n\nOpen it in admin: " . abs_url('/admin/' . ($appointment ? 'appointments' : 'enquiries') . '/view/' . $id);
         session_write_close();
         if (Mailer::send(setting('notify_email'), $subject, $body)) {
             DB::update($table, ['email_sent' => 1], $id);
         }
+        Tracking::server($event[0], $event[2], abs_url($from), ['content_name' => $name]);
         redirect(Lang::path('/thank-you'));
     }
 }

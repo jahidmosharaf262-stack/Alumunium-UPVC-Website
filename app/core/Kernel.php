@@ -100,7 +100,7 @@ final class Kernel
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
         header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; "
-            . "script-src 'self' 'nonce-" . nonce() . "' https://www.googletagmanager.com https://connect.facebook.net; "
+            . "script-src 'self' 'nonce-" . nonce() . "' https://www.googletagmanager.com https://connect.facebook.net https://*.clarity.ms; "
             . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
             . "img-src 'self' data: https:; connect-src 'self' https:; frame-src https://www.google.com https://maps.google.com https://www.googletagmanager.com");
         if (is_https()) {
@@ -112,11 +112,16 @@ final class Kernel
     {
         http_response_code($code);
         try {
-            echo View::make('errors/' . (in_array($code, [404, 503], true) ? $code : 'generic'), ['code' => $code, 'message' => $message]);
+            echo AdminText::page(View::make('errors/' . (in_array($code, [404, 503], true) && !self::inAdmin() ? $code : 'generic'), ['code' => $code, 'message' => $message, 'admin' => self::inAdmin()]));
         } catch (\Throwable $e) {
             error_log('Error page failed: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
             self::clean();
             echo '<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Please try again</title><h1>Sorry, something went wrong</h1><p>Please try again in a few minutes.</p></html>';
         }
+    }
+
+    private static function inAdmin(): bool
+    {
+        return (bool) preg_match('~^/admin(/|$)~', (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
     }
 }

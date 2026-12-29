@@ -134,9 +134,9 @@ final class SettingsController
             activity('Restored the original colours');
             A::saved('The original colours are back.', '/admin/appearance');
         }
-        $fields = ['logo_id' => ['image', 'Logo', ['hint' => 'A PNG with a clear background works best on the white header. Without a logo, the business name is shown.']], 'favicon_id' => ['image', 'Browser icon (favicon)', ['hint' => 'A square picture or an ICO file.']], 'font_set' => ['select', 'Fonts of the website', ['options' => Fonts::options(), 'hint' => 'Save, then open the website to see the new fonts.']]];
+        $fields = ['font_set' => ['select', 'Fonts of the website', ['options' => Fonts::options(), 'hint' => 'Save, then open the website to see the new fonts.']]];
         $err = [];
-        $v = ['logo_id' => Settings::get('logo_id'), 'favicon_id' => Settings::get('favicon_id'), 'font_set' => Settings::get('font_set')];
+        $v = ['font_set' => Settings::get('font_set')];
         $c = Colour::palette();
         if ($post) {
             [$v] = Fields::read($fields, $_POST);
@@ -156,41 +156,13 @@ final class SettingsController
             }
             http_response_code(422);
         }
-        A::page('appearance', 'Appearance', ['fields' => $fields, 'v' => $v, 'c' => $c, 'errors' => $err]);
+        A::page('appearance', 'Colours & fonts', ['fields' => $fields, 'v' => $v, 'c' => $c, 'errors' => $err]);
     }
 
     private function seo(string $action, string $id, bool $post): void
     {
-        $track = [
-            'ga_id' => ['text', 'Google Analytics ID', ['max' => 30, 'hint' => 'Starts with G-']],
-            'gtm_id' => ['text', 'Google Tag Manager ID', ['max' => 30, 'hint' => 'Starts with GTM-']],
-            'gsc_code' => ['text', 'Google Search Console code', ['max' => 400, 'hint' => 'Paste the code or the whole meta tag.']],
-            'pixel_id' => ['text', 'Meta Pixel ID', ['max' => 30, 'hint' => 'Numbers only']],
-            'share_image_id' => ['image', 'Picture for sharing when a page has no picture of its own'],
-        ];
         $rows = DB::all("SELECT 'pages' AS t, id, title, slug, seo_title, seo_description, noindex, status FROM pages WHERE deleted_at IS NULL UNION ALL SELECT 'services', id, title, slug, seo_title, seo_description, noindex, status FROM services WHERE deleted_at IS NULL");
-        $v = [];
-        foreach (array_keys($track) as $k) {
-            $v[$k] = Settings::get($k);
-        }
-        $err = [];
-        if ($action === 'codes' && $post) {
-            [$v, $err] = Fields::read($track, $_POST);
-            if (preg_match('/content="([^"]+)"/', $v['gsc_code'], $m)) {
-                $v['gsc_code'] = $m[1];
-            }
-            foreach (['ga_id' => '/^G-[A-Z0-9]{4,20}$/', 'gtm_id' => '/^GTM-[A-Z0-9]{4,20}$/', 'gsc_code' => '/^[\w\-=]{10,120}$/', 'pixel_id' => '/^\d{8,20}$/'] as $k => $re) {
-                if ($v[$k] !== '' && !preg_match($re, $v[$k])) {
-                    $err[$k] = 'This code does not look right. Please copy it again.';
-                }
-            }
-            if (!$err) {
-                Settings::setMany($v);
-                activity('Changed SEO codes');
-                A::saved('Saved.', '/admin/seo');
-            }
-            http_response_code(422);
-        } elseif (in_array($action, ['pages', 'services', 'save-pages', 'save-services'], true)) {
+        if (in_array($action, ['pages', 'services', 'save-pages', 'save-services'], true)) {
             $t = str_replace('save-', '', $action);
             $row = DB::one("SELECT * FROM $t WHERE id=? AND deleted_at IS NULL", [(int) $id]) ?? throw new HttpError('This page does not exist any more.', 404);
             $e = [];
@@ -209,6 +181,6 @@ final class SettingsController
         } elseif ($action !== '') {
             throw new HttpError('This admin page does not exist.', 404);
         }
-        A::page('seo', 'SEO', ['rows' => $rows, 'fields' => $track, 'v' => $v, 'errors' => $err]);
+        A::page('seo', 'SEO', ['rows' => $rows]);
     }
 }

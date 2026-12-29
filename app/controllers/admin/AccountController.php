@@ -8,7 +8,7 @@ use App\Core\Database as DB;
 use App\Core\{Auth, Session, View};
 use App\Models\Mailer;
 
-/** Login, forgotten password and "My account". */
+/** Login, forgotten password, "My account" and "Change password". */
 final class AccountController
 {
     public function guest(string $section, string $token, bool $post): void
@@ -54,7 +54,7 @@ final class AccountController
             }
             $data['token'] = $token;
         }
-        echo View::make('admin/guest', $data + ['section' => $section]);
+        echo \App\Core\AdminText::page(View::make('admin/guest', $data + ['section' => $section]));
     }
 
     private function sendReset(string $email): void
@@ -81,27 +81,40 @@ final class AccountController
         if ($post) {
             $v = ['name' => mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 120), 'email' => mb_strtolower(trim((string) ($_POST['email'] ?? '')))];
             $err = SystemController::checkUser($v, (int) $u['id']);
-            $p = (string) ($_POST['password'] ?? '');
-            if ($p !== '' || $v['email'] !== $u['email']) {
-                if (!password_verify((string) ($_POST['current'] ?? ''), $u['password_hash'])) {
-                    $err['current'] = 'Please enter your current password to change the email or password.';
-                }
-            }
-            if ($p !== '' && $x = Auth::passwordProblem($p, (string) ($_POST['password2'] ?? ''))) {
-                $err['password'] = $x;
+            if ($v['email'] !== $u['email'] && !password_verify((string) ($_POST['current'] ?? ''), $u['password_hash'])) {
+                $err['current'] = 'Please enter your current password to change the email.';
             }
             if (!$err) {
                 DB::update('users', $v, (int) $u['id']);
-                if ($p !== '') {
-                    Auth::setPassword((int) $u['id'], $p);
-                    Auth::login((array) DB::find('users', (int) $u['id']));
-                }
                 activity('Changed own account');
-                A::saved($p !== '' ? 'Saved. Other devices were logged out.' : 'Saved.', '/admin/account');
+                A::saved('Saved.', '/admin/account');
             }
             http_response_code(422);
             $u = $v + $u;
         }
         A::page('account', 'My account', ['u' => $u, 'errors' => $err]);
+    }
+
+    public function password(bool $post): void
+    {
+        $u = (array) Auth::user();
+        $err = [];
+        if ($post) {
+            $p = (string) ($_POST['password'] ?? '');
+            if (!password_verify((string) ($_POST['current'] ?? ''), $u['password_hash'])) {
+                $err['current'] = 'This is not your current password.';
+            }
+            if ($x = Auth::passwordProblem($p, (string) ($_POST['password2'] ?? ''))) {
+                $err['password'] = $x;
+            }
+            if (!$err) {
+                Auth::setPassword((int) $u['id'], $p);
+                Auth::login((array) DB::find('users', (int) $u['id']));
+                activity('Changed own password');
+                A::saved('Your new password is saved. Other devices were logged out.', '/admin/password');
+            }
+            http_response_code(422);
+        }
+        A::page('password', 'Change password', ['u' => $u, 'errors' => $err]);
     }
 }

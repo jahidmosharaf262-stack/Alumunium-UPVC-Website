@@ -3,21 +3,24 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Controllers\Admin\{AccountController, ArabicController, HomeController, LeadController, MediaController, ResourceController, SettingsController, SystemController};
+use App\Controllers\Admin\{AccountController, ArabicController, HomeController, LeadController, MediaController, PicturesController, QuotationController, ResourceController, SettingsController, SystemController, TrackingController};
 use App\Core\Database as DB;
-use App\Core\{Auth, Csrf, HttpError, Migrator, Session, View};
+use App\Core\{AdminText, Auth, Csrf, HttpError, Migrator, Session, View};
 use App\Models\Media;
 
 /** Front door of the admin panel: checks the login, the role and the form token, then hands over. */
 final class AdminController
 {
-    /** Menu: address => [label, icon, admin only] */
+    /** Menu: heading => address => [label, icon, admin only, colour] */
     public const MENU = [
-        '' => ['Dashboard', 'home', false], 'enquiries' => ['Enquiries', 'chat', false], 'appointments' => ['Appointments', 'calendar', false],
-        'home' => ['Home page', 'doc', false], 'slides' => ['Hero slides', 'slides', false], 'pages' => ['Pages', 'doc', false], 'services' => ['Services', 'tools', false],
-        'gallery' => ['Gallery', 'image', false], 'testimonials' => ['Testimonials', 'star', false], 'menus' => ['Menus', 'menu', false], 'arabic' => ['Arabic text', 'globe', false], 'media' => ['Media library', 'catalogue', false],
-        'seo' => ['SEO', 'search', true], 'appearance' => ['Appearance', 'palette', true], 'settings' => ['Settings', 'gear', true], 'users' => ['Users', 'users', true], 'backup' => ['Backup', 'backup', true],
-        'trash' => ['Trash', 'trash', false], 'account' => ['My account', 'user', false],
+        '' => ['' => ['Dashboard', 'home', false, 'blue']],
+        'Customers' => ['enquiries' => ['Enquiries', 'chat', false, 'orange'], 'appointments' => ['Appointments', 'calendar', false, 'green'], 'quotations' => ['Quotations', 'bill', false, 'blue']],
+        'Website' => ['home' => ['Home page', 'layout', false, 'indigo'], 'slides' => ['Hero slides', 'slides', false, 'purple'], 'pages' => ['Pages', 'doc', false, 'teal'], 'services' => ['Services', 'tools', false, 'amber'],
+            'testimonials' => ['Testimonials', 'star', false, 'pink'], 'menus' => ['Menus', 'menu', false, 'sky'], 'arabic' => ['Arabic text', 'globe', false, 'green']],
+        'Pictures' => ['pictures' => ['Logo & pictures', 'camera', false, 'pink'], 'gallery' => ['Gallery', 'image', false, 'purple'], 'media' => ['Media library', 'catalogue', false, 'blue']],
+        'Marketing' => ['tracking' => ['Tags & tracking', 'chart', true, 'rose'], 'seo' => ['SEO', 'search', true, 'teal']],
+        'System' => ['appearance' => ['Colours & fonts', 'palette', true, 'orange'], 'settings' => ['Settings', 'gear', true, 'indigo'], 'users' => ['Users', 'users', true, 'sky'], 'backup' => ['Backup', 'backup', true, 'green'], 'trash' => ['Trash', 'trash', false, 'rose']],
+        'You' => ['account' => ['My account', 'user', false, 'blue'], 'password' => ['Change password', 'lock', false, 'amber']],
     ];
 
     public function handle(string $path, string $method): void
@@ -27,6 +30,13 @@ final class AdminController
         header('Referrer-Policy: same-origin');
         [$section, $action, $id] = array_pad(array_slice(explode('/', trim($path, '/')), 0, 3), 3, '');
         $post = $method === 'POST';
+
+        AdminText::start();
+        if ($section === 'language' && in_array($action, ['en', 'ar'], true)) {
+            AdminText::choose($action);
+            $back = (string) parse_url($_SERVER['HTTP_REFERER'] ?? '', PHP_URL_PATH);
+            redirect(preg_match('~^/admin(/|$)~', $back) && !str_starts_with($back, '/admin/language') ? $back : '/admin');
+        }
 
         // PHP throws away everything that was sent when a file is over the limit of the server.
         $big = $post && !$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576;
@@ -63,7 +73,7 @@ final class AdminController
             Session::flash('ok', 'The database was updated to the new version.');
         }
         $resources = require APP_ROOT . '/config/resources.php';
-        $adminOnly = (self::MENU[$section][2] ?? false) || !empty($resources[$section]['admin']);
+        $adminOnly = (array_merge(...array_values(self::MENU))[$section][2] ?? false) || !empty($resources[$section]['admin']);
         if ($adminOnly && $user['role'] !== 'admin') {
             throw new HttpError('Your account cannot open this page. Please ask an Admin user.', 403);
         }
@@ -72,12 +82,16 @@ final class AdminController
         match (true) {
             $section === '' => $this->dashboard(),
             in_array($section, ['enquiries', 'appointments'], true) => (new LeadController($section))->handle($action, $num, $post),
+            $section === 'quotations' => (new QuotationController())->handle($action, $num, $post),
             $section === 'arabic' => (new ArabicController($resources))->handle($action, $id, $post),
             $section === 'home' => (new HomeController())->handle($action, $id, $post),
             in_array($section, ['media', 'gallery'], true) => (new MediaController())->handle($section, $action, $num, $post),
             in_array($section, ['seo', 'appearance', 'settings'], true) => (new SettingsController())->handle($section, $action, $id, $post),
             in_array($section, ['users', 'backup', 'trash'], true) => (new SystemController())->handle($section, $action, $id, $post),
             $section === 'account' => $account->account($post),
+            $section === 'password' => $account->password($post),
+            $section === 'pictures' => (new PicturesController())->handle($action, $post),
+            $section === 'tracking' => (new TrackingController())->handle($action, $post),
             isset($resources[$section]) => (new ResourceController($section, $resources[$section]))->handle($action, $num, $post),
             default => throw new HttpError('This admin page does not exist.', 404),
         };
@@ -95,14 +109,29 @@ final class AdminController
             'enquiries' => DB::all('SELECT * FROM enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 6'),
             'appointments' => DB::all("SELECT * FROM appointments WHERE deleted_at IS NULL AND preferred_date>=? AND status IN ('Pending','Confirmed') ORDER BY preferred_date, preferred_time LIMIT 6", [date('Y-m-d')]),
             'activity' => DB::all('SELECT a.*, u.name FROM activity a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 10'),
+            'days' => self::days(),
             'photos' => $n('SELECT COUNT(*) FROM gallery_items WHERE deleted_at IS NULL'),
         ]);
+    }
+
+    /** Enquiries and appointments of the last 14 days. @return array<string,int> */
+    private static function days(): array
+    {
+        $from = date('Y-m-d', strtotime('-13 days'));
+        $n = array_column(DB::all('SELECT DATE(created_at) AS d, COUNT(*) AS n FROM (SELECT created_at FROM enquiries WHERE deleted_at IS NULL AND created_at>=? UNION ALL SELECT created_at FROM appointments WHERE deleted_at IS NULL AND created_at>=?) x GROUP BY d', [$from, $from]), 'n', 'd');
+        $out = [];
+        for ($i = 13; $i >= 0; $i--) {
+            $d = date('Y-m-d', strtotime("-$i days"));
+            $out[$d] = (int) ($n[$d] ?? 0);
+        }
+        return $out;
     }
 
     public static function page(string $view, string $title, array $data = []): void
     {
         $body = View::make('admin/' . $view, $data + ['title' => $title]);
-        echo View::make('admin/layout', ['body' => $body, 'title' => $title, 'user' => Auth::user()]);
+        $new = ['enquiries' => (int) DB::val("SELECT COUNT(*) FROM enquiries WHERE status='New' AND deleted_at IS NULL"), 'appointments' => (int) DB::val("SELECT COUNT(*) FROM appointments WHERE status='Pending' AND deleted_at IS NULL")];
+        echo AdminText::page(View::make('admin/layout', ['body' => $body, 'title' => $title, 'user' => Auth::user(), 'new' => $new]));
     }
 
     public static function wantsJson(): bool
@@ -114,6 +143,9 @@ final class AdminController
     {
         // A warning that PHP printed before the website started would break the answer.
         while (ob_get_level() > 0 && ob_end_clean()) {
+        }
+        if (isset($data['error'])) {
+            $data['error'] = AdminText::t((string) $data['error']);
         }
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');

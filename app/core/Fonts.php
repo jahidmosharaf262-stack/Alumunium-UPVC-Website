@@ -28,7 +28,7 @@ final class Fonts
 
     private static function set(?string $key = null): array
     {
-        return Lang::ar() ? self::ARABIC : self::SETS[$key ?? Settings::get('font_set')] ?? self::SETS['montserrat'];
+        return Lang::ar() || AdminText::ar() ? self::ARABIC : self::SETS[$key ?? Settings::get('font_set')] ?? self::SETS['montserrat'];
     }
 
     public static function url(?string $key = null): string

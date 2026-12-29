@@ -1,0 +1,13 @@
+<?php
+use App\Core\Auth;
+use App\Models\Quote;
+$qs = array_filter($f, static fn($x) => $x !== ''); $url = static fn(int $p) => '/admin/quotations?' . http_build_query($qs + ['page' => $p]); ?>
+<div class="row spread"><h1>Quotations</h1><div class="row"><?php if (Auth::isAdmin()): ?><a class="b" href="/admin/quotations/rates"><?= icon('gear', 18) ?> Rates and units</a><?php endif ?><a class="b b-main" href="/admin/quotations/new"><?= icon('plus', 18) ?> New quotation</a></div></div>
+<p class="help">Write the sizes and the rates. The price is worked out for you, and you get a PDF in English or Arabic for your customer.</p>
+<?php if ($noRates && Auth::isAdmin()): ?><p class="msg">Your list of rates is empty. <a href="/admin/quotations/rates">Fill in your own rates</a> once, and they appear by themselves in new quotations. You can also type a rate in the quotation.</p><?php endif ?>
+<form class="filter panel" method="get" action="/admin/quotations"><div class="fld"><label for="q">Search</label><input id="q" name="q" type="search" placeholder="Name, number, place" value="<?= e($f['q']) ?>"></div>
+<div class="fld"><label for="status">Status</label><select id="status" name="status"><option value="">All</option><?php foreach (Quote::STATUS as $s): ?><option<?= $s === $f['status'] ? ' selected' : '' ?>><?= $s ?></option><?php endforeach ?></select></div><button class="b b-main">Show</button><?php if ($qs): ?><a class="b" href="/admin/quotations">Clear</a><?php endif ?></form>
+<?php if (!$rows): ?><p class="panel empty"><?= $qs ? 'Nothing matches this search.' : 'No quotations yet.' ?></p><?php else: ?>
+<ul class="items"><?php foreach ($rows as $r): $id = (int) $r['id']; ?><li><div class="it"><a href="/admin/quotations/view/<?= $id ?>" translate="no"><b><?= e($r['name']) ?></b></a><span class="tag t-<?= strtolower($r['status']) ?>"><?= $r['status'] ?></span><small><span translate="no"><?= e(implode(', ', array_filter([$r['number'], $r['location']]))) ?></span>, <?= nice_date($r['issued']) ?></small></div>
+<b class="sum" dir="ltr" translate="no"><?= e(Quote::money($r['total'], $r['currency'])) ?></b><div class="acts"><a class="b" href="/admin/quotations/pdf/<?= $id ?>" target="_blank"><?= icon('doc', 18) ?> PDF</a><a class="b" href="/admin/quotations/view/<?= $id ?>">Open</a></div></li><?php endforeach ?></ul>
+<?php if ($pages > 1): ?><nav class="row pager" aria-label="Pages"><?php if ($page > 1): ?><a class="b" href="<?= e($url($page - 1)) ?>">Newer</a><?php endif ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if ($page < $pages): ?><a class="b" href="<?= e($url($page + 1)) ?>">Older</a><?php endif ?></nav><?php endif ?><?php endif ?>

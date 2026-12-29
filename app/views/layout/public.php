@@ -4,9 +4,7 @@ use App\Models\{Media, Pages};
 /** @var string $body  @var array $meta */
 $url = abs_url(Lang::path($meta['path']));
 $fav = ($f = (int) setting('favicon_id')) ? Media::get($f) : null;
-$ga = setting('ga_id');
-$gtm = setting('gtm_id');
-$pixel = setting('pixel_id');
+$track = isset($GLOBALS['preview']) ? [] : array_filter(array_keys(App\Models\Tracking::TOOLS), [App\Models\Tracking::class, 'on']);
 ?>
 <!DOCTYPE html>
 <html <?= Lang::html() ?>>
@@ -34,7 +32,8 @@ $pixel = setting('pixel_id');
 <?php if ($g = setting('gsc_code')): ?><meta name="google-site-verification" content="<?= e($g) ?>">
 <?php endif ?>
 <?php if ($fav): ?><link rel="icon" href="<?= e(Media::thumb($fav)) ?>">
-<?php else: ?><link rel="icon" href="/assets/img/favicon.png" type="image/png">
+<?php if (!str_ends_with($fav['file'], '.ico')): ?><link rel="apple-touch-icon" href="<?= e(Media::thumb($fav)) ?>">
+<?php endif ?><?php else: ?><link rel="icon" href="/assets/img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <?php endif ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,13 +46,7 @@ $pixel = setting('pixel_id');
 <?php foreach ($meta['schema'] as $s): ?>
 <script type="application/ld+json"><?= json_encode($s, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach ?>
-<?php if ($gtm): ?><script nonce="<?= nonce() ?>">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','<?= e($gtm) ?>')</script>
-<?php endif ?>
-<?php if ($ga): ?><script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>" nonce="<?= nonce() ?>"></script>
-<script nonce="<?= nonce() ?>">window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','<?= e($ga) ?>')</script>
-<?php endif ?>
-<?php if ($pixel): ?><script nonce="<?= nonce() ?>">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','<?= e($pixel) ?>');fbq('track','PageView')</script>
-<?php endif ?>
+<?php component('tracking') ?>
 </head>
 <body>
 <a class="skip" href="#main"><?= e(t('Skip to content')) ?></a>
@@ -67,5 +60,7 @@ $pixel = setting('pixel_id');
 <?php if (Lang::ar()): ?><script type="application/json" id="texts"><?= json_encode(Lang::js(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endif ?>
 <script src="<?= asset('js/site.js') ?>" defer></script>
-</body>
+<?php if ($track): ?><script type="application/json" id="track"><?= json_encode(App\Models\Tracking::browser($meta['events']), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<script src="<?= asset('js/track.js') ?>" defer></script>
+<?php endif ?></body>
 </html>

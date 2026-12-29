@@ -132,7 +132,8 @@ Log in at `/admin`. Press **Save** after each change.
 | I want to change... | Open |
 |---|---|
 | Phone, WhatsApp, email, address, map, social links | Settings |
-| Logo, colours and fonts | Appearance |
+| The logo and every picture | Logo & pictures |
+| Colours and fonts | Colours & fonts |
 | The large banner on the home page | Hero slides |
 | Other home page sections | Home page |
 | Text and photos of a service | Services |
@@ -142,6 +143,11 @@ Log in at `/admin`. Press **Save** after each change.
 | The words of the Arabic website | Arabic text |
 | Customer messages and bookings | Enquiries, Appointments |
 | Titles and descriptions in Google | SEO |
+| Meta Pixel, Conversions API, Tag Manager, Google Analytics, Clarity | Tags & tracking |
+| Quotations with a PDF for WhatsApp | Quotations |
+| Your own prices, units, tax and terms for quotations | Quotations, then Rates and units |
+| English or Arabic admin panel | The button with the globe at the top |
+| Your password | Change password |
 | Give another person a login | Users |
 
 If you delete something by mistake, open **Trash**. It stays there for 30 days.

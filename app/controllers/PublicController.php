@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Database as DB;
 use App\Core\{HttpError, Lang, Session, View};
-use App\Models\{Home, Pages, Search, Services, Settings};
+use App\Models\{Home, Pages, Quote, QuotePdf, Search, Services, Settings};
 
 final class PublicController
 {
@@ -17,8 +17,15 @@ final class PublicController
             'robots.txt' => $this->robots(),
             'thank-you' => $this->thanks(),
             'search' => $this->search(),
-            default => $this->page($slug),
+            default => preg_match('~^quote/([a-f0-9]{32})$~', $slug, $m) ? $this->quote($m[1]) : $this->page($slug),
         };
+    }
+
+    /** The PDF of a quotation, for the customer who has the link. */
+    private function quote(string $token): void
+    {
+        $q = DB::one('SELECT * FROM quotations WHERE token=? AND deleted_at IS NULL', [$token]) ?? throw new HttpError('', 404);
+        QuotePdf::send(Quote::open($q), false);
     }
 
     private function page(string $slug): void
@@ -67,6 +74,7 @@ final class PublicController
             'image_id' => (int) $s['seo_image_id'] ?: (int) $s['image_id'],
             'noindex' => $preview || $s['noindex'],
             'service' => $s['title'],
+            'events' => [['service', ['service' => $s['name_en'] ?? $s['title']], '']],
             'schema' => [[
                 '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['seo_description'] ?: $s['card_text'], 'url' => abs_url(Lang::path('/' . $s['slug'])),
                 'areaServed' => ['@type' => 'Country', 'name' => 'Qatar'],
@@ -77,7 +85,7 @@ final class PublicController
 
     public static function layout(string $body, array $meta): string
     {
-        return Lang::links(View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '']]));
+        return Lang::links(View::make('layout/public', ['body' => $body, 'meta' => $meta + ['image_id' => 0, 'noindex' => false, 'schema' => [], 'service' => '', 'events' => []]]));
     }
 
     private static function address(): array
@@ -109,14 +117,15 @@ final class PublicController
     {
         header('X-Robots-Tag: noindex');
         $t = Session::exists() ? Session::get('thanks') : null;
-        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => t('Thank You') . ' | ' . setting('business_name'), 'description' => t('We have received your request.'), 'path' => '/thank-you', 'noindex' => true]);
+        $event = Session::pull('track'); // once, so that a reload does not count again
+        echo self::layout(View::make('pages/thanks', ['t' => $t]), ['title' => t('Thank You') . ' | ' . setting('business_name'), 'description' => t('We have received your request.'), 'path' => '/thank-you', 'noindex' => true, 'events' => $event ? [$event] : []]);
     }
 
     private function search(): void
     {
         header('X-Robots-Tag: noindex');
         $q = is_string($_GET['q'] ?? null) ? trim(mb_substr(mb_scrub($_GET['q']), 0, 80)) : '';
-        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => t('Search') . ' | ' . setting('business_name'), 'description' => t('Search the website.'), 'path' => '/search', 'noindex' => true]);
+        echo self::layout(View::make('pages/search', ['q' => $q, 'found' => Search::find($q)]), ['title' => t('Search') . ' | ' . setting('business_name'), 'description' => t('Search the website.'), 'path' => '/search', 'noindex' => true, 'events' => $q !== '' ? [['search', ['search_term' => $q], '']] : []]);
     }
 
     private function sitemap(): void

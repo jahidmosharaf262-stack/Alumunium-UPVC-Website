@@ -12,7 +12,7 @@ use App\Models\{Media, Pages};
 final class SystemController
 {
     private const TRASH = ['services' => ['Service', 'title'], 'pages' => ['Page', 'title'], 'slides' => ['Hero slide', 'heading'], 'gallery_items' => ['Gallery photo', 'caption'], 'testimonials' => ['Review', 'name'],
-        'media' => ['Picture', 'original_name'], 'enquiries' => ['Enquiry', 'name'], 'appointments' => ['Appointment', 'name']];
+        'media' => ['Picture', 'original_name'], 'enquiries' => ['Enquiry', 'name'], 'appointments' => ['Appointment', 'name'], 'quotations' => ['Quotation', 'number']];
 
     public function handle(string $section, string $action, string $id, bool $post): void
     {
