@@ -144,7 +144,7 @@ Log in at `/admin`. Press **Save** after each change.
 | Customer messages and bookings | Enquiries, Appointments |
 | Titles and descriptions in Google | SEO |
 | Meta Pixel, Conversions API, TikTok Pixel, Tag Manager, Google Analytics, Clarity | Tags & tracking |
-| Who is on the website now and today (map) | Dashboard |
+| Who is on the website now, the map and the visitor statistics | Dashboard |
 | Quotations with a PDF for WhatsApp | Quotations |
 | Your own prices, units, tax and terms for quotations | Quotations, then Rates and units |
 | English or Arabic admin panel | The button with the globe at the top |

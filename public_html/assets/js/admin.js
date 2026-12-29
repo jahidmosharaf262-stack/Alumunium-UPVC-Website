@@ -233,15 +233,17 @@
   const live = $('#live');
   if (live) {
     const names = new Intl.DisplayNames([document.documentElement.lang], { type: 'region' });
-    const name = () => $$('[data-country]', live).forEach((n) => { try { n.textContent = names.of(n.dataset.country); } catch { /* the code stays */ } });
-    name();
+    const name = (box) => $$('[data-country]', box).forEach((n) => { try { n.textContent = names.of(n.dataset.country); } catch { /* the code stays */ } });
+    const stats = $('.vs'), more = $('.vs-more'); name(live); name(stats);
+    more.addEventListener('toggle', async () => { if (!more.open) return; const r = await call(more.dataset.url), box = $('div', more); if (r.list) { box.innerHTML = r.list; name(box); } else box.textContent = r.error; });
     if (live.dataset.url) {
-      let last = '', failed = 0;
+      let last = '', lastStats = '', failed = 0;
       const timer = setInterval(async () => {
         if (document.hidden) return;
         const r = await call(live.dataset.url);
         if (!r.html) { if (++failed > 2) clearInterval(timer); return; }
-        failed = 0; if (r.html !== last && !live.contains(document.activeElement)) { live.innerHTML = last = r.html; name(); }
+        failed = 0; if (r.html !== last && !live.contains(document.activeElement)) { live.innerHTML = last = r.html; name(live); }
+        if (r.stats !== lastStats) { stats.innerHTML = lastStats = r.stats; name(stats); }
       }, 20000);
     }
   }

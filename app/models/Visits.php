@@ -10,9 +10,7 @@ use App\Core\Session;
 final class Visits
 {
     /** An open page reports every 45 seconds (site.js), so after this time the visitor has left. */
-    private const LIVE = 120;
-    private const KEEP_DAYS = 30;
-    private const BOTS = '/bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|python/i';
+    public const LIVE = 120;
 
     /** Areas on the map => [name, latitude, longitude, colour]. A visitor belongs to the nearest one. */
     public const AREAS = [
@@ -28,17 +26,21 @@ final class Visits
     public const WIDE = 900;
     public const HIGH = 620;
 
-    /** An open page says that somebody is there. */
-    public static function ping(string $id, string $zone): void
+    /**
+     * An open page says that somebody is there.
+     * @param array{id:string,zone:string,from:string,page:string,open:bool,touch:bool} $in "open" is true once for every page that is opened
+     */
+    public static function ping(array $in): void
     {
         $agent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
         // The team itself is not a visitor. This reads the session only, so an open page of the website never keeps an admin logged in.
-        if (!preg_match('/^[a-f0-9]{16}$/', $id) || $agent === '' || preg_match(self::BOTS, $agent) || (Session::exists() && Session::get('uid'))) {
+        if (!preg_match('/^[a-f0-9]{16}$/', $in['id']) || VisitorInfo::robot($agent) || (Session::exists() && Session::get('uid'))) {
             return;
         }
-        $day = date('Y-m-d');
-        if (DB::val('SELECT 1 FROM visits WHERE day=? AND visitor=?', [$day, $id])) {
-            DB::run('UPDATE visits SET last_at=? WHERE day=? AND visitor=?', [now(), $day, $id]);
+        $key = [date('Y-m-d'), $in['id']];
+        $known = 'UPDATE visits SET last_at=?, pages=LEAST(pages+?, 999) WHERE day=? AND visitor=?';
+        if (DB::val('SELECT 1 FROM visits WHERE day=? AND visitor=?', $key)) {
+            DB::run($known, [now(), (int) $in['open'], ...$key]);
             return;
         }
         // Many phones in Qatar share one address, so the limit is wide. It only stops a program that invents visitors.
@@ -47,8 +49,22 @@ final class Visits
             return;
         }
         DB::insert('rate_limits', ['bucket' => 'visit', 'ip_hash' => ip_hash(), 'created_at' => now()]);
-        $place = Places::find((string) ($_SERVER['REMOTE_ADDR'] ?? '')) ?: Places::fromClock($zone);
-        DB::run('INSERT IGNORE INTO visits (day, visitor, place, first_at, last_at) VALUES (?,?,?,?,?)', [$day, $id, $place, now(), now()]);
+        $new = ['day' => $key[0], 'visitor' => $key[1], 'place' => Places::find((string) ($_SERVER['REMOTE_ADDR'] ?? '')) ?: Places::fromClock($in['zone']), 'first_at' => now(), 'last_at' => now(),
+            'device' => VisitorInfo::device($agent, $in['touch']), 'browser' => VisitorInfo::browser($agent, $in['touch']),
+            'source' => VisitorInfo::source($in['from'], $agent, (string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST)),
+            'page' => preg_match('~^/(?![/\\\\])[\w\-/]{0,180}$~', $in['page']) ? $in['page'] : '/'];
+        // Two pages opened at the same moment are one visitor.
+        if (!DB::run('INSERT IGNORE INTO visits (' . implode(',', array_keys($new)) . ') VALUES (' . implode(',', array_fill(0, count($new), '?')) . ')', array_values($new))->rowCount()) {
+            DB::run($known, [now(), (int) $in['open'], ...$key]);
+        }
+    }
+
+    /** Counts a page that was opened by a robot. */
+    public static function robot(): void
+    {
+        if (VisitorInfo::robot((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
+            DB::run('INSERT INTO visit_robots (day, n) VALUES (?, 1) ON DUPLICATE KEY UPDATE n=n+1', [date('Y-m-d')]);
+        }
     }
 
     /** @return array<string,array{0:int,1:int}> place => [today, now], the most visitors first */
@@ -65,11 +81,6 @@ final class Visits
     public static function example(): array
     {
         return ['Q0' => [24, 3], 'Q2' => [11, 1], 'Q3' => [7, 1], 'Q1' => [6, 0], 'BD' => [5, 1], 'QA' => [4, 0], 'Q5' => [4, 0], 'IN' => [3, 0], 'Q6' => [3, 1], 'SA' => [2, 0], 'Q4' => [2, 0], 'AE' => [1, 0], 'Q8' => [1, 0]];
-    }
-
-    public static function purge(): void
-    {
-        DB::run('DELETE FROM visits WHERE day<?', [date('Y-m-d', strtotime('-' . self::KEEP_DAYS . ' days'))]);
     }
 
     /** @return array{0:float,1:float} where a point of the earth stands on the drawing */

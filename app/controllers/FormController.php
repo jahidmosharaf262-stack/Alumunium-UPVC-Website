@@ -44,7 +44,11 @@ final class FormController
     {
         $in = static fn(string $k) => is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
         if (self::own()) {
-            Visits::ping($in('id'), $in('zone'));
+            try {
+                Visits::ping(['id' => $in('id'), 'zone' => $in('zone'), 'from' => $in('from'), 'page' => $in('page'), 'open' => $in('open') === '1', 'touch' => $in('touch') === '1']);
+            } catch (\PDOException) {
+                // After an update the tables are only there once an Admin user has opened the admin panel.
+            }
         }
         http_response_code(204);
     }
