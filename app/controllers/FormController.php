@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Database as DB;
 use App\Core\{Csrf, HttpError, Lang, Session};
-use App\Models\{Mailer, Services, Tracking};
+use App\Models\{Mailer, Services, Tracking, Visits};
 
 /** Receives the three public forms. The request is saved first; email comes after and may fail safely. */
 final class FormController
@@ -19,6 +19,7 @@ final class FormController
             '/enquiry' => $this->receive(false),
             '/appointment' => $this->receive(true),
             '/track' => $this->click(),
+            '/visit' => $this->visit(),
             default => throw new HttpError('', 404),
         };
     }
@@ -28,9 +29,7 @@ final class FormController
     {
         $key = $_POST['event'] ?? '';
         $id = $_POST['id'] ?? '';
-        $from = (string) parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST);
-        $own = $from !== '' && $from === (string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
-        if ($own && Tracking::on('capi') && in_array($key, ['whatsapp', 'call', 'email'], true) && is_string($id) && preg_match('/^[a-f0-9]{24}$/', $id)) {
+        if (self::own() && Tracking::on('capi') && in_array($key, ['whatsapp', 'call', 'email'], true) && is_string($id) && preg_match('/^[a-f0-9]{24}$/', $id)) {
             DB::run("DELETE FROM rate_limits WHERE bucket='track' AND created_at<?", [date('Y-m-d H:i:s', time() - 3600)]);
             if ((int) DB::val("SELECT COUNT(*) FROM rate_limits WHERE bucket='track' AND ip_hash=?", [ip_hash()]) < 30) {
                 DB::insert('rate_limits', ['bucket' => 'track', 'ip_hash' => ip_hash(), 'created_at' => now()]);
@@ -38,6 +37,23 @@ final class FormController
             }
         }
         http_response_code(204);
+    }
+
+    /** An open page of the website tells that somebody is there, for the map on the Dashboard. */
+    private function visit(): void
+    {
+        $in = static fn(string $k) => is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
+        if (self::own()) {
+            Visits::ping($in('id'), $in('zone'));
+        }
+        http_response_code(204);
+    }
+
+    /** Was this sent by a page of this website? */
+    private static function own(): bool
+    {
+        $from = (string) parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST);
+        return $from !== '' && $from === (string) parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
     }
 
     /** Phones with an Arabic keyboard can type the digits as ٠١٢٣ or ۰۱۲۳. */

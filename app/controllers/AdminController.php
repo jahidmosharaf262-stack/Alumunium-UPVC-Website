@@ -6,7 +6,7 @@ namespace App\Controllers;
 use App\Controllers\Admin\{AccountController, ArabicController, HomeController, LeadController, MediaController, PicturesController, QuotationController, ResourceController, SettingsController, SystemController, TrackingController};
 use App\Core\Database as DB;
 use App\Core\{AdminText, Auth, Csrf, HttpError, Migrator, Session, View};
-use App\Models\Media;
+use App\Models\{Media, Visits};
 
 /** Front door of the admin panel: checks the login, the role and the form token, then hands over. */
 final class AdminController
@@ -57,12 +57,18 @@ final class AdminController
             $account->guest($section, $action, $post);
             return;
         }
+        $seen = $section === 'visitors' ? Session::get('seen') : null;
         $user = Auth::user();
         if (!$user) {
             if (self::wantsJson()) {
                 self::json(['error' => 'Please log in again.'], 401);
             }
             redirect('/admin/login');
+        }
+        if ($section === 'visitors') {
+            // The Dashboard asks by itself, so this does not count as using the admin panel. The 30 idle minutes go on.
+            Session::set('seen', $seen);
+            self::json(['html' => AdminText::page(View::make('admin/live', ['places' => Visits::today(), 'example' => false]))]);
         }
         if ($section === 'logout' && $post) {
             activity('Logged out');
@@ -103,6 +109,8 @@ final class AdminController
     private function dashboard(): void
     {
         SystemController::purge();
+        Visits::purge();
+        $example = ($_GET['map'] ?? '') === 'example';
         $n = static fn(string $sql, array $p = []) => (int) DB::val($sql, $p);
         self::page('dashboard', 'Dashboard', [
             'new' => $n("SELECT COUNT(*) FROM enquiries WHERE status='New' AND deleted_at IS NULL"),
@@ -113,6 +121,8 @@ final class AdminController
             'appointments' => DB::all("SELECT * FROM appointments WHERE deleted_at IS NULL AND preferred_date>=? AND status IN ('Pending','Confirmed') ORDER BY preferred_date, preferred_time LIMIT 6", [date('Y-m-d')]),
             'activity' => DB::all('SELECT a.*, u.name FROM activity a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 10'),
             'days' => self::days(),
+            'example' => $example,
+            'places' => $example ? Visits::example() : Visits::today(),
             'photos' => $n('SELECT COUNT(*) FROM gallery_items WHERE deleted_at IS NULL'),
         ]);
     }

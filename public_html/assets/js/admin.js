@@ -228,4 +228,21 @@
     } catch { /* the download button is always there */ }
   })();
   $$('[data-copy]').forEach((b) => { b.onclick = async () => { const i = $(b.dataset.copy); i.select(); try { await navigator.clipboard.writeText(i.value); } catch { document.execCommand('copy'); } b.textContent = T('Copied'); }; });
+
+  // The map of visitors. The browser knows the names of all countries in both languages.
+  const live = $('#live');
+  if (live) {
+    const names = new Intl.DisplayNames([document.documentElement.lang], { type: 'region' });
+    const name = () => $$('[data-country]', live).forEach((n) => { try { n.textContent = names.of(n.dataset.country); } catch { /* the code stays */ } });
+    name();
+    if (live.dataset.url) {
+      let last = '', failed = 0;
+      const timer = setInterval(async () => {
+        if (document.hidden) return;
+        const r = await call(live.dataset.url);
+        if (!r.html) { if (++failed > 2) clearInterval(timer); return; }
+        failed = 0; if (r.html !== last && !live.contains(document.activeElement)) { live.innerHTML = last = r.html; name(); }
+      }, 20000);
+    }
+  }
 }
