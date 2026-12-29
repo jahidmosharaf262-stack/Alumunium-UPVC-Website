@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Controllers\{AdminController, FormController, InstallController, PublicController};
-use App\Models\Settings;
+use App\Models\{Settings, Visits};
 
 /** Starts the request, picks the controller and turns every failure into a friendly page. */
 final class Kernel
@@ -86,6 +86,11 @@ final class Kernel
         if ($method === 'POST') {
             (new FormController())->handle($path);
             return;
+        }
+        try {
+            Visits::robot();
+        } catch (\PDOException) {
+            // Counting robots must never stop a page.
         }
         (new PublicController())->handle($path);
     }

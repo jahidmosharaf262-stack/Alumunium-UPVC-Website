@@ -150,7 +150,14 @@
     try { const [d, x] = (localStorage.getItem('visit') || '').split('|'); if (d === day) id = x; } catch { /* storage is off */ }
     id ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
     try { localStorage.setItem('visit', `${day}|${id}`); } catch { /* storage is off */ }
-    const here = () => { if (document.hidden) return; const d = new FormData(); d.append('id', id); d.append('zone', Intl.DateTimeFormat().resolvedOptions().timeZone || ''); navigator.sendBeacon('/visit', d); };
+    // Where the visitor came from: the name in the link of an ad, or only the name of the other website
+    const q = new URLSearchParams(location.search); let from = q.get('utm_source') || ['fbclid', 'ttclid', 'gclid'].find((k) => q.has(k)) || '', open = '1';
+    try { from ||= new URL(document.referrer).hostname; } catch { /* came directly */ }
+    const here = () => {
+      if (document.hidden) return;
+      const d = new FormData(); Object.entries({ id, from, open, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || '', page: location.pathname, touch: navigator.maxTouchPoints > 1 ? '1' : '' }).forEach(([k, v]) => d.append(k, v));
+      if (navigator.sendBeacon('/visit', d)) open = '';
+    };
     here(); setInterval(here, 45000); document.addEventListener('visibilitychange', here);
   }
 }
