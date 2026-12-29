@@ -11,6 +11,9 @@ use App\Models\Media;
 /** Front door of the admin panel: checks the login, the role and the form token, then hands over. */
 final class AdminController
 {
+    /** The groups of the menu that open and close: heading => [icon, colour] */
+    public const GROUPS = ['Customers' => ['users', 'orange'], 'Website' => ['globe', 'indigo'], 'Pictures' => ['image', 'purple'], 'Marketing' => ['chart', 'rose'], 'System' => ['gear', 'teal'], 'You' => ['user', 'blue']];
+
     /** Menu: heading => address => [label, icon, admin only, colour] */
     public const MENU = [
         '' => ['' => ['Dashboard', 'home', false, 'blue']],

@@ -13,10 +13,10 @@ echo View::make('admin/head', ['title' => $title]); ?>
 <header class="bar"><button type="button" class="burger" data-menu aria-expanded="false" aria-controls="side"><?= icon('menu') ?><span class="sr">Menu</span></button><a class="bar-n" href="/admin"><?php if ($logo): ?><img src="<?= e(Media::thumb($logo)) ?>" alt=""><?php endif ?><b translate="no"><?= e(App\Models\Quote::own('business_name', App\Core\AdminText::ar() ? 'ar' : 'en')) ?></b></a><a class="lang bar-b" href="/admin/language/<?= App\Core\AdminText::ar() ? 'en' : 'ar' ?>" lang="<?= App\Core\AdminText::ar() ? 'en' : 'ar' ?>" translate="no"><?= icon('globe', 18) ?> <span><?= App\Core\AdminText::ar() ? 'English' : 'العربية' ?></span></a><a class="bar-b site" href="/" target="_blank"><?= icon('external', 18) ?> <span>View website</span></a><a class="bar-u" href="/admin/account" title="My account"><i aria-hidden="true" translate="no"><?= e(mb_strtoupper(mb_substr($user['name'], 0, 1))) ?></i><span translate="no"><?= e($user['name']) ?></span></a></header>
 <div class="shell"><nav class="side" id="side" aria-label="Admin menu">
 <?php foreach (A::MENU as $head => $items): $items = array_filter($items, static fn($x) => !$x[2] || $user['role'] === 'admin'); if (!$items) { continue; } ?>
-<?php if ($head !== ''): ?><p><?= $head ?></p><?php endif ?><ul>
+<?php if ($head !== ''): [$gi, $gc] = A::GROUPS[$head]; $sum = array_sum(array_intersect_key($new, $items)); ?><details name="side" class="c-<?= $gc ?>"<?= isset($items[$now]) ? ' open' : '' ?>><summary><span class="chip"><?= icon($gi, 18) ?></span> <?= $head ?><?php if ($sum): ?><em><?= $sum ?><span class="sr"> new</span></em><?php endif ?><?= icon('down', 16) ?></summary><?php endif ?><ul>
 <?php foreach ($items as $k => [$label, $ic, , $c]): ?>
 <li><a class="c-<?= $c ?>" href="/admin<?= $k ? "/$k" : '' ?>"<?= $k === $now ? ' aria-current="page"' : '' ?>><span class="chip"><?= icon($ic, 18) ?></span> <?= e($label) ?><?php if (!empty($new[$k])): ?><em><?= $new[$k] ?><span class="sr"> new</span></em><?php endif ?></a></li>
-<?php endforeach ?></ul>
+<?php endforeach ?></ul><?= $head !== '' ? '</details>' : '' ?>
 <?php endforeach ?>
 <form method="post" action="/admin/logout"><?= Csrf::field() ?><button class="c-rose"><span class="chip"><?= icon('logout', 18) ?></span> Log out</button></form></nav>
 <main id="main" tabindex="-1" class="c-<?= $tone ?>"><?= View::make('admin/flash') ?><?= $body ?></main></div>

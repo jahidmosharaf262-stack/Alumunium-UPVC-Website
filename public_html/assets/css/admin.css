@@ -177,3 +177,12 @@ input:not([type=checkbox], [type=color], [type=file]), select, textarea, .edt, .
   :is(.ed.panel, .ed .panel):has(> .fld) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
   :is(.ed.panel, .ed .panel) > * { grid-column: 1 / -1; min-width: 0; } :is(.ed.panel, .ed .panel) > .fld:not(.chk, .f-html, .f-list, .f-repeat, .f-images, .f-services) { grid-column: auto; }
 }
+
+/* ---------- Groups of the menu, one open at a time ---------- */
+.side details { margin-top: 3px; border-radius: 14px; } .side details[open] { padding-bottom: 6px; background: rgb(255 255 255 / .07); }
+.side summary { gap: 12px; min-height: 46px; padding: 5px 10px 5px 6px; border-radius: 12px; color: white; font-weight: 600; list-style: none; user-select: none; transition: background .15s; } .side summary::before, .side summary::-webkit-details-marker { content: none; display: none; } .side summary:hover { background: rgb(255 255 255 / .13); }
+.side summary > .icon { margin-inline-start: auto; opacity: .75; transition: transform .25s; } .side summary em + .icon { margin-inline-start: 0; } .side [open] > summary > .icon { transform: rotate(180deg); } .side [open] > summary em { display: none; } .side [open] > summary em + .icon { margin-inline-start: auto; }
+.side details ul { margin-inline: 22px 6px; padding-inline-start: 8px; border-inline-start: 1px solid rgb(255 255 255 / .22); } .side details a { min-height: 40px; gap: 6px; padding: 3px 8px 3px 2px; border-radius: 10px; } .side details a[aria-current] { padding-inline-start: 6px; } .side details a .chip { width: 30px; height: 30px; background: none; } .side details a[aria-current] .chip { color: var(--tone); }
+@media (max-width: 900px) { .side summary { min-height: 50px; } .side details a { min-height: 46px; } }
+@media (prefers-reduced-motion: no-preference) { @supports selector(::details-content) { .side { interpolate-size: allow-keywords; } .side details::details-content { height: 0; overflow: clip; transition: height .28s cubic-bezier(.2, .8, .2, 1), content-visibility .28s allow-discrete; } .side details[open]::details-content { height: auto; } } }
+@media (prefers-reduced-motion: reduce) { .side summary > .icon { transition: none; } }
