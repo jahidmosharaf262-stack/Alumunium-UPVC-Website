@@ -143,4 +143,14 @@
     d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - (rtl ? -1 : 1)); if (e.key === 'ArrowRight') show(at + (rtl ? -1 : 1)); });
     d.addEventListener('close', () => list[at]?.focus());
   }
+
+  // Tells the website that somebody is here, for the map in the admin panel. The number is random and new every day.
+  if (!$('.preview-bar')) {
+    const day = new Date().toDateString(); let id;
+    try { const [d, x] = (localStorage.getItem('visit') || '').split('|'); if (d === day) id = x; } catch { /* storage is off */ }
+    id ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('visit', `${day}|${id}`); } catch { /* storage is off */ }
+    const here = () => { if (document.hidden) return; const d = new FormData(); d.append('id', id); d.append('zone', Intl.DateTimeFormat().resolvedOptions().timeZone || ''); navigator.sendBeacon('/visit', d); };
+    here(); setInterval(here, 45000); document.addEventListener('visibilitychange', here);
+  }
 }
