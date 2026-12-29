@@ -41,7 +41,7 @@ return [
             'text' => ['textarea', 'Text', ['max' => 500]],
             'image_id' => ['image', 'Photo', ['hint' => 'A wide photo works best, 1920 pixels or wider.']],
             'photos' => ['images', 'Or: two or three upright photos side by side, used instead of the photo above'],
-            'banner' => ['checkbox', 'This photo is a finished banner with its own text. Show all of it and put the heading below.'],
+            'banner' => ['checkbox', 'This photo is a finished banner with its own text. Show all of it and put the heading below.', ['off' => true]],
             'drawing' => ['select', 'Drawing shown when there is no photo', ['options' => ['hero-glass' => 'Glass wall and skyline', 'hero-kitchen' => 'Kitchen (wide)'] + $drawings]],
             'button1_text' => ['text', 'First button text', ['max' => 60]],
             'button1_url' => ['url', 'First button link'],
@@ -117,7 +117,7 @@ return [
         'columns' => ['from_path' => 'Old address', 'to_path' => 'New address'],
         'fields' => [
             'from_path' => ['path', 'Old address', ['req' => true, 'hint' => 'Example: /old-page']],
-            'to_path' => ['url', 'New address', ['req' => true, 'hint' => 'Example: /contact-us']],
+            'to_path' => ['url', 'New address', ['req' => true, 'hint' => 'Example: /contact-us, or whatsapp or call']],
         ],
     ],
 ];

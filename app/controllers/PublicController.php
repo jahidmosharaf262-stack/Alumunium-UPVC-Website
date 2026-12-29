@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Database as DB;
 use App\Core\{HttpError, Lang, Session, View};
-use App\Models\{Home, Pages, Quote, QuotePdf, Search, Services, Settings};
+use App\Models\{Home, Menus, Pages, Quote, QuotePdf, Search, Services, Settings};
 
 final class PublicController
 {
@@ -42,6 +42,9 @@ final class PublicController
             return;
         }
         $to = DB::val('SELECT to_path FROM redirects WHERE from_path=?', ['/' . $slug]);
+        if (in_array(strtolower((string) $to), ['whatsapp', 'call'], true)) {
+            redirect(Menus::href($to)); // not 301: the number in Settings can change
+        }
         if ($to) {
             redirect(Lang::path((string) $to), 301);
         }

@@ -62,6 +62,7 @@ final class Quote
     /** @return array{items:array,subtotal:float,off:float,tax:float,total:float} */
     public static function sum(array $q): array
     {
+        [$q['discount'], $q['tax_percent']] = [round((float) $q['discount'], 2), round((float) $q['tax_percent'], 2)];
         $sub = 0.0;
         foreach ($q['items'] as $k => $i) {
             $m = self::measure($i, $q['size_unit']);
@@ -70,11 +71,11 @@ final class Quote
         }
         $sub = round($sub, 2);
         $off = match ($q['discount_type']) {
-            'amount' => min($sub, round((float) $q['discount'], 2)),
-            'percent' => round($sub * min(100, (float) $q['discount']) / 100, 2),
+            'amount' => min($sub, $q['discount']),
+            'percent' => round($sub * min(100, $q['discount']) / 100, 2),
             default => 0.0,
         };
-        $tax = round(($sub - $off) * (float) $q['tax_percent'] / 100, 2);
+        $tax = round(($sub - $off) * $q['tax_percent'] / 100, 2);
         return ['items' => $q['items'], 'subtotal' => $sub, 'off' => $off, 'tax' => $tax, 'total' => round($sub - $off + $tax, 2)];
     }
 

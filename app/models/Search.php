@@ -48,7 +48,8 @@ final class Search
         $q = str_replace(['<', '>'], ' ', $q);
         $skip = ['a', 'an', 'and', 'the', 'in', 'of', 'for', 'to', 'or', 'with', 'my', 'we', 'i', 'is', 'are', 'on', 'at', 'في', 'من', 'على', 'الى', 'عن', 'مع', 'او', 'هل'];
         $w = array_diff(array_filter(preg_split('/[^\p{L}\p{N}]+/u', self::flat($q), -1, PREG_SPLIT_NO_EMPTY) ?: [], static fn($x) => mb_strlen($x) > 1), $skip);
-        // "windows" also finds "window".
+        // "windows" also finds "window", and "glasses" finds "glass".
+        $w = array_map(static fn($x) => (string) preg_replace('/(ss|sh|ch|x)es$/', '$1', $x), $w);
         $w = array_map(static fn($x) => mb_strlen($x) > 3 && str_ends_with($x, 's') && !str_ends_with($x, 'ss') ? mb_substr($x, 0, -1) : $x, $w);
         // The Arabic "the", "and the", "for the" in front of a word do not matter.
         $w = array_map(static fn($x) => (string) preg_replace('/^(?:وال|بال|لل|ال)(?=.{3})/u', '', $x), $w);
