@@ -110,12 +110,12 @@ When you see "Your website is ready", the installer locks itself. Nobody can use
 
 1. Open **https://qatarmetalglass.com** and look at a few pages.
 2. Log in at **https://qatarmetalglass.com/admin**
-3. Set up email. Without this, enquiries are still saved in the admin panel, but the email to you may not arrive.
+3. Set up email. Without this, requests are still saved in the admin panel, but the email to you may not arrive.
    1. In hPanel, under **Emails**, create an address such as `info@qatarmetalglass.com`.
    2. In the admin panel open **Settings**, then find **Email notifications**.
    3. Send from: `info@qatarmetalglass.com`. SMTP host: `smtp.hostinger.com`. Port: `465`. Security: SSL. Username: the full email address. Password: the password of that email address.
    4. Click **Save**, then send the test email from the same page.
-4. Send one enquiry from the website with your own number. Check that you see it under **Enquiries**, then delete it.
+4. Send one appointment request from the website with your own number. Check that you see it under **Appointments**, then delete it.
 
 ### Step 8. Tell Google
 
@@ -141,7 +141,7 @@ Log in at `/admin`. Press **Save** after each change.
 | About, Contact and Privacy pages | Pages |
 | The menu | Menus |
 | The words of the Arabic website | Arabic text |
-| Customer messages and bookings | Enquiries, Appointments |
+| Customer requests from the website | Appointments |
 | Titles and descriptions in Google | SEO |
 | Meta Pixel, Conversions API, TikTok Pixel, Tag Manager, Google Analytics, Clarity | Tags & tracking |
 | Who is on the website now, the map and the visitor statistics | Dashboard |
@@ -192,5 +192,5 @@ Your text, photos, enquiries and passwords stay as they are.
 | "404" at `/install` | The website is already installed. Go to `/admin`. |
 | You forgot your password | Click **Forgot password** on the login page. This needs email (Step 7). |
 | "Too many attempts" at login | Wait 15 minutes, or log in from a browser that you have used for the admin panel before. Wrong tries by other people do not lock that browser. |
-| No email arrives | Look in Spam, then check Step 7. The message is always saved under **Enquiries**. |
+| No email arrives | Look in Spam, then check Step 7. The request is always saved under **Appointments**. |
 | The local website does not start | Another program may use port 8080. Restart the computer and try again. |

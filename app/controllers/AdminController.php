@@ -14,10 +14,10 @@ final class AdminController
     /** The groups of the menu that open and close: heading => [icon, colour] */
     public const GROUPS = ['Customers' => ['users', 'orange'], 'Website' => ['globe', 'indigo'], 'Pictures' => ['image', 'purple'], 'Marketing' => ['chart', 'rose'], 'System' => ['gear', 'teal'], 'You' => ['user', 'blue']];
 
-    /** Menu: heading => address => [label, icon, admin only, colour] */
+    /** Menu: heading => address => [label, icon, admin only, colour]. The old enquiries are not in it, but /admin/enquiries still opens them. */
     public const MENU = [
         '' => ['' => ['Dashboard', 'home', false, 'blue']],
-        'Customers' => ['enquiries' => ['Enquiries', 'chat', false, 'orange'], 'appointments' => ['Appointments', 'calendar', false, 'green'], 'quotations' => ['Quotations', 'bill', false, 'blue']],
+        'Customers' => ['appointments' => ['Appointments', 'calendar', false, 'green'], 'quotations' => ['Quotations', 'bill', false, 'blue']],
         'Website' => ['home' => ['Home page', 'layout', false, 'indigo'], 'slides' => ['Hero slides', 'slides', false, 'purple'], 'pages' => ['Pages', 'doc', false, 'teal'], 'services' => ['Services', 'tools', false, 'amber'],
             'testimonials' => ['Testimonials', 'star', false, 'pink'], 'menus' => ['Menus', 'menu', false, 'sky'], 'arabic' => ['Arabic text', 'globe', false, 'green']],
         'Pictures' => ['pictures' => ['Logo & pictures', 'camera', false, 'pink'], 'gallery' => ['Gallery', 'image', false, 'purple'], 'media' => ['Media library', 'catalogue', false, 'blue']],
@@ -115,12 +115,12 @@ final class AdminController
         $example = ($_GET['map'] ?? '') === 'example';
         $n = static fn(string $sql, array $p = []) => (int) DB::val($sql, $p);
         self::page('dashboard', 'Dashboard', [
-            'new' => $n("SELECT COUNT(*) FROM enquiries WHERE status='New' AND deleted_at IS NULL"),
-            'month' => $n('SELECT COUNT(*) FROM enquiries WHERE deleted_at IS NULL AND created_at>=?', [date('Y-m-01')]),
-            'total' => $n('SELECT COUNT(*) FROM enquiries WHERE deleted_at IS NULL'),
+            'confirmed' => $n("SELECT COUNT(*) FROM appointments WHERE status='Confirmed' AND deleted_at IS NULL"),
+            'month' => $n('SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL AND created_at>=?', [date('Y-m-01')]),
+            'total' => $n('SELECT COUNT(*) FROM appointments WHERE deleted_at IS NULL'),
             'pending' => $n("SELECT COUNT(*) FROM appointments WHERE status='Pending' AND deleted_at IS NULL"),
-            'enquiries' => DB::all('SELECT * FROM enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 6'),
-            'appointments' => DB::all("SELECT * FROM appointments WHERE deleted_at IS NULL AND preferred_date>=? AND status IN ('Pending','Confirmed') ORDER BY preferred_date, preferred_time LIMIT 6", [date('Y-m-d')]),
+            'newest' => DB::all('SELECT * FROM appointments WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 6'),
+            'appointments' => DB::all("SELECT * FROM appointments WHERE deleted_at IS NULL AND (preferred_date>=? OR preferred_date IS NULL) AND status IN ('Pending','Confirmed') ORDER BY preferred_date IS NULL, preferred_date, preferred_time, id DESC LIMIT 10", [date('Y-m-d')]),
             'activity' => DB::all('SELECT a.*, u.name FROM activity a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 10'),
             'days' => self::days(),
             'example' => $example,
@@ -146,7 +146,7 @@ final class AdminController
     public static function page(string $view, string $title, array $data = []): void
     {
         $body = View::make('admin/' . $view, $data + ['title' => $title]);
-        $new = ['enquiries' => (int) DB::val("SELECT COUNT(*) FROM enquiries WHERE status='New' AND deleted_at IS NULL"), 'appointments' => (int) DB::val("SELECT COUNT(*) FROM appointments WHERE status='Pending' AND deleted_at IS NULL")];
+        $new = ['appointments' => (int) DB::val("SELECT COUNT(*) FROM appointments WHERE status='Pending' AND deleted_at IS NULL")];
         echo AdminText::page(View::make('admin/layout', ['body' => $body, 'title' => $title, 'user' => Auth::user(), 'new' => $new]));
     }
 

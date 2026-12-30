@@ -16,7 +16,7 @@ final class Lang
     public const SETTINGS = ['business_name', 'address', 'hours', 'service_area', 'strip_text', 'emergency_text', 'footer_text'];
 
     /** Texts that public_html/assets/js/site.js needs. */
-    private const JS = ['Please enter your name.', 'Please enter your contact number.', 'Please enter the location of the work.', 'Please choose a service.', 'Please choose a date.', 'Please fill in this box.',
+    private const JS = ['Please enter your name.', 'Please enter your contact number.', 'Please enter the location of the work.', 'Please choose a date.', 'Please choose a correct time.', 'Please fill in this box.',
         'Please enter a correct contact number, for example 7052 0350.', 'This date has passed. Please choose today or a later day.', 'Please choose a date within the next 12 months.', 'This time has passed. Please choose a later time.', 'Please check the boxes marked in red.',
         'Sending…', '{type}: {n} photos', '{type}: 1 photo', 'Photo', 'Previous photo', 'Next photo', 'Close', '{a} of {b}'];
 
