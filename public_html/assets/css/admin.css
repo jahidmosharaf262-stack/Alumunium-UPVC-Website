@@ -66,6 +66,8 @@ body:not(.solo) { background: radial-gradient(900px 500px at 100% 0, rgb(126 34 
 
 .panel, .items, .stats a, .tiles a, .tiles button, .thumbs li { border-radius: var(--round); border-color: #E2E6F5; box-shadow: var(--lift); } .items, .tiles a, .thumbs li { overflow: hidden; } .items .items, .panel .panel { box-shadow: none; }
 .panel[class*="c-"] { border-top: 4px solid var(--tone); } .panel h2.with { margin-bottom: 16px; }
+/* The whole row opens the request. The buttons lie on top and keep their own links. */
+.whole li { position: relative; } .whole .it a::after { content: ""; position: absolute; inset: 0; } .whole .acts > * { position: relative; z-index: 1; }
 .items li { transition: background .15s; } .items li:hover { background: var(--soft); } .th img { border-radius: 10px; } .tiles a { transition: transform .15s, border-color .15s; } .tiles a:hover { transform: translateY(-3px); border-color: var(--tone); }
 .b { border-radius: 10px; transition: background .15s, border-color .15s, filter .15s; } .b:hover { border-color: var(--tone, var(--color-primary)); } .b:not(.b-main, .b-wa, .b-danger):hover { background: var(--soft, var(--color-bg)); }
 .b-main { background: linear-gradient(120deg, var(--tone, var(--color-primary)), color-mix(in srgb, var(--tone, var(--color-primary)) 78%, black)); border-color: transparent; color: white; box-shadow: 0 8px 18px -10px var(--tone, var(--color-primary)); } .b-tone { background: var(--soft); border-color: color-mix(in srgb, var(--tone) 45%, white); color: color-mix(in srgb, var(--tone) 85%, black); }
@@ -127,7 +129,7 @@ input:not([type=checkbox], [type=color], [type=file]), select, textarea, .edt, .
   .panel { padding: 16px 14px; } .spread > .row { flex: 1 1 100%; } .spread > .row .b, .row > .b-big { flex: 1 1 auto; } .drop .file { width: 100%; }
 
   /* The most used pages at the bottom. A page with a Save bar shows that bar instead. */
-  .dock { position: fixed; inset: auto 0 0; z-index: 17; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / .94); backdrop-filter: blur(10px); border-top: 1px solid #DCE1F3; box-shadow: 0 -8px 24px -16px rgb(20 26 74 / .5); }
+  .dock { position: fixed; inset: auto 0 0; z-index: 17; display: grid; grid-template-columns: repeat(5, auto); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / .94); backdrop-filter: blur(10px); border-top: 1px solid #DCE1F3; box-shadow: 0 -8px 24px -16px rgb(20 26 74 / .5); }
   .dock :is(a, button) { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 52px; padding: 2px 0 0; border: 0; background: none; color: #535873; font-size: .75rem; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; } .dock span { position: relative; display: grid; place-items: center; width: 50px; height: 29px; border-radius: 99px; transition: background .2s; }
   .dock [aria-current] { color: color-mix(in srgb, var(--tone) 85%, black); } .dock [aria-current] span { background: linear-gradient(135deg, var(--tone), var(--tone2)); color: white; } .dock em { position: absolute; top: -4px; inset-inline-end: 2px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: #BE123C; color: white; font: 700 .7rem/18px var(--head); }
   [dir=rtl] .dock :is(a, button) { font-size: .7rem; } body:has(#main .save) .dock { display: none; } body:has(#main .save) #main { padding-bottom: 24px; }

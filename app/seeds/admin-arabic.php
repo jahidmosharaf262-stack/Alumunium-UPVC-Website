@@ -539,6 +539,7 @@ return [
     'Received' => 'تاريخ الاستلام',
     'Received {x}' => 'استُلم في {x}',
     'No date chosen' => 'لم يُحدَّد تاريخ',
+    'No date chosen, {x}' => 'لم يُحدَّد تاريخ، {x}',
     'Sent from page' => 'أُرسل من صفحة',
     'Email notification' => 'إشعار البريد',
     'Not sent' => 'لم يُرسل',
