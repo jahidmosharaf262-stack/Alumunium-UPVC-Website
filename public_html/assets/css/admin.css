@@ -126,7 +126,7 @@ input:not([type=checkbox], [type=color], [type=file]), select, textarea, .edt, .
 }
 @media (max-width: 640px) {
   #main { padding: 18px 14px 104px; } #main h1 { font-size: 1.5rem; } h1 .chip { width: 40px; height: 40px; border-radius: 12px; } .help { font-size: .95rem; }
-  .panel { padding: 16px 14px; } .spread > .row { flex: 1 1 100%; } .spread > .row .b, .row > .b-big { flex: 1 1 auto; } .drop .file { width: 100%; }
+  .panel { padding: 16px 14px; } .spread > .row { flex: 1 1 100%; } .spread > .row .b, .row > :is(.b-big, .del) { flex: 1 1 auto; } .del .b { width: 100%; } .drop .file { width: 100%; }
 
   /* The most used pages at the bottom. A page with a Save bar shows that bar instead. */
   .dock { position: fixed; inset: auto 0 0; z-index: 17; display: grid; grid-template-columns: repeat(5, auto); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgb(255 255 255 / .94); backdrop-filter: blur(10px); border-top: 1px solid #DCE1F3; box-shadow: 0 -8px 24px -16px rgb(20 26 74 / .5); }
