@@ -21,7 +21,7 @@ echo View::make('admin/head', ['title' => $title]); ?>
 <form method="post" action="/admin/logout"><?= Csrf::field() ?><button class="c-rose"><span class="chip"><?= icon('logout', 18) ?></span> Log out</button></form></nav>
 <main id="main" tabindex="-1" class="c-<?= $tone ?>"><?= View::make('admin/flash') ?><?= $body ?></main></div>
 <div class="shade" hidden></div>
-<nav class="dock" aria-label="Shortcuts"><?php foreach (['', 'enquiries', 'quotations', 'gallery'] as $k): [$label, $ic, , $c] = array_merge(...array_values(A::MENU))[$k]; ?><a class="c-<?= $c ?>" href="/admin<?= $k ? "/$k" : '' ?>"<?= $k === $now ? ' aria-current="page"' : '' ?>><span><?= icon($ic, 22) ?><?php if (!empty($new[$k])): ?><em><?= $new[$k] ?></em><?php endif ?></span> <?= e($label) ?></a><?php endforeach ?>
+<nav class="dock" aria-label="Shortcuts"><?php foreach (['', 'appointments', 'quotations', 'gallery'] as $k): [$label, $ic, , $c] = array_merge(...array_values(A::MENU))[$k]; ?><a class="c-<?= $c ?>" href="/admin<?= $k ? "/$k" : '' ?>"<?= $k === $now ? ' aria-current="page"' : '' ?>><span><?= icon($ic, 22) ?><?php if (!empty($new[$k])): ?><em><?= $new[$k] ?></em><?php endif ?></span> <?= e($label) ?></a><?php endforeach ?>
 <button type="button" data-menu aria-expanded="false" aria-controls="side"><span><?= icon('menu', 22) ?></span> Menu</button></nav>
 <dialog class="ask" aria-labelledby="ask-t"><h2 id="ask-t">Are you sure?</h2><p></p><div class="row"><button type="button" class="b b-danger" data-yes>Yes, delete</button><button type="button" class="b" data-no>Cancel</button></div></dialog>
 <dialog class="picker" aria-labelledby="pick-t"><div class="row spread"><h2 id="pick-t">Choose a picture</h2><button type="button" class="b" data-no>Close</button></div>

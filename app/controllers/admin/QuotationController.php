@@ -66,7 +66,8 @@ final class QuotationController
             $q = ['lang' => 'en', 'name' => '', 'phone' => '', 'location' => '', 'issued' => date('Y-m-d'), 'valid_until' => $this->validUntil(), 'size_unit' => Settings::get('quote_size'), 'currency' => Settings::get('quote_currency'),
                 'discount_type' => 'none', 'discount' => 0, 'tax_label' => Settings::get('quote_tax_label'), 'tax_percent' => Quote::num(Settings::get('quote_tax')) ?? 0, 'terms' => Settings::get('quote_terms'),
                 'items' => [['name' => '', 'note' => '', 'w' => '', 'h' => '', 'qty' => '1', 'unit' => Settings::get('quote_unit'), 'rate' => '']]];
-            $lead = ($e = (int) ($_GET['enquiry'] ?? 0)) ? DB::one('SELECT * FROM enquiries WHERE id=? AND deleted_at IS NULL', [$e]) : null;
+            $from = isset($_GET['appointment']) ? 'appointment' : 'enquiry';
+            $lead = ($e = (int) ($_GET[$from] ?? 0)) ? DB::one('SELECT * FROM ' . ($from === 'appointment' ? 'appointments' : 'enquiries') . ' WHERE id=? AND deleted_at IS NULL', [$e]) : null;
             if ($lead) {
                 $q = ['name' => $lead['name'], 'phone' => $lead['phone'], 'location' => $lead['location']] + $q;
                 $q['items'][0]['name'] = $lead['service_name'];

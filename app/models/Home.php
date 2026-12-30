@@ -50,7 +50,7 @@ final class Home
             'heading' => ['text', 'Heading'],
             'text' => ['textarea', 'Text'],
         ], 'note' => 'This banner is also shown on the other pages.'],
-        'contact' => ['name' => 'Contact block and enquiry form', 'fields' => [
+        'contact' => ['name' => 'Contact block and appointment form', 'fields' => [
             'heading' => ['text', 'Heading'],
             'text' => ['textarea', 'Text'],
             'form_heading' => ['text', 'Form heading'],

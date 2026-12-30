@@ -49,7 +49,7 @@ final class LeadController
             $w[] = 'service_name=?';
             $p[] = $f['service'];
         }
-        $col = $this->t === 'appointments' ? 'preferred_date' : 'DATE(created_at)';
+        $col = $this->t === 'appointments' ? 'COALESCE(preferred_date, DATE(created_at))' : 'DATE(created_at)';
         foreach (['from' => '>=', 'to' => '<='] as $k => $op) {
             if (preg_match('/^\d{4}-\d\d-\d\d$/', $f[$k])) {
                 $w[] = "$col $op ?";
@@ -59,18 +59,13 @@ final class LeadController
         return [implode(' AND ', $w), $p, $f];
     }
 
-    private function sort(): string
-    {
-        return $this->t === 'appointments' ? 'preferred_date DESC, preferred_time DESC, id DESC' : 'id DESC';
-    }
-
     private function index(): void
     {
         [$w, $p, $f] = $this->filter();
         $total = (int) DB::val("SELECT COUNT(*) FROM `$this->t` WHERE $w", $p);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = min($pages, max(1, (int) ($_GET['page'] ?? 1)));
-        $rows = DB::all("SELECT * FROM `$this->t` WHERE $w ORDER BY {$this->sort()} LIMIT " . self::PER_PAGE . ' OFFSET ' . ($page - 1) * self::PER_PAGE, $p);
+        $rows = DB::all("SELECT * FROM `$this->t` WHERE $w ORDER BY id DESC LIMIT " . self::PER_PAGE . ' OFFSET ' . ($page - 1) * self::PER_PAGE, $p);
         $services = array_column(DB::all("SELECT DISTINCT service_name FROM `$this->t` WHERE service_name<>'' AND deleted_at IS NULL ORDER BY service_name"), 'service_name');
         A::page('leads', ucfirst($this->t), ['t' => $this->t, 'statuses' => self::STATUS[$this->t]] + compact('rows', 'total', 'pages', 'page', 'f', 'services'));
     }
@@ -130,7 +125,7 @@ final class LeadController
         fputcsv($o, $cols);
         // A leading apostrophe stops Excel from running text such as "=..." as a formula.
         $safe = static fn($x) => preg_match('/^[=+\-@\t]/', (string) $x) ? "'" . $x : $x;
-        foreach (DB::run("SELECT * FROM `$this->t` WHERE $w ORDER BY {$this->sort()}", $p) as $r) {
+        foreach (DB::run("SELECT * FROM `$this->t` WHERE $w ORDER BY id DESC", $p) as $r) {
             fputcsv($o, array_map(static fn($c) => $safe($r[$c]), array_keys($cols)));
         }
         fclose($o);

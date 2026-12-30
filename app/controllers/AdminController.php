@@ -120,7 +120,7 @@ final class AdminController
             'total' => $n('SELECT COUNT(*) FROM enquiries WHERE deleted_at IS NULL'),
             'pending' => $n("SELECT COUNT(*) FROM appointments WHERE status='Pending' AND deleted_at IS NULL"),
             'enquiries' => DB::all('SELECT * FROM enquiries WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 6'),
-            'appointments' => DB::all("SELECT * FROM appointments WHERE deleted_at IS NULL AND preferred_date>=? AND status IN ('Pending','Confirmed') ORDER BY preferred_date, preferred_time LIMIT 6", [date('Y-m-d')]),
+            'appointments' => DB::all("SELECT * FROM appointments WHERE deleted_at IS NULL AND (preferred_date>=? OR preferred_date IS NULL) AND status IN ('Pending','Confirmed') ORDER BY preferred_date IS NULL, preferred_date, preferred_time, id DESC LIMIT 10", [date('Y-m-d')]),
             'activity' => DB::all('SELECT a.*, u.name FROM activity a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 10'),
             'days' => self::days(),
             'example' => $example,

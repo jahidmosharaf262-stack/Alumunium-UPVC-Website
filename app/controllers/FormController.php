@@ -4,10 +4,10 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Database as DB;
-use App\Core\{Csrf, HttpError, Lang, Session};
+use App\Core\{Csrf, HttpError, Lang, Migrator, Session};
 use App\Models\{Mailer, Services, Tracking, Visits};
 
-/** Receives the three public forms. The request is saved first; email comes after and may fail safely. */
+/** Receives the appointment form. The request is saved first; email comes after and may fail safely. */
 final class FormController
 {
     private const LIMIT = 6;      // forms
@@ -16,8 +16,7 @@ final class FormController
     public function handle(string $path): void
     {
         match ($path) {
-            '/enquiry' => $this->receive(false),
-            '/appointment' => $this->receive(true),
+            '/appointment' => $this->receive(),
             '/track' => $this->click(),
             '/visit' => $this->visit(),
             default => throw new HttpError('', 404),
@@ -66,10 +65,9 @@ final class FormController
         return strtr($s, array_combine(preg_split('//u', '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', -1, PREG_SPLIT_NO_EMPTY), str_split('01234567890123456789')));
     }
 
-    private function receive(bool $appointment): void
+    private function receive(): void
     {
         $in = static fn(string $k, int $max) => mb_substr(trim((string) preg_replace('/[^\P{C}\n]+/u', '', str_replace("\r", '', is_string($_POST[$k] ?? null) ? $_POST[$k] : ''))), 0, $max);
-        $form = $appointment ? 'appointment' : ($in('form', 10) === 'short' ? 'short' : 'enquiry');
         $from = $in('from', 200);
         $from = preg_match('~^/(?![/\\\\])[\w\-/]*$~', $from) ? $from : '/';
         $v = ['name' => $in('name', 120), 'phone' => self::digits($in('phone', 40)), 'location' => $in('location', 190), 'service' => $in('service', 10),
@@ -91,13 +89,11 @@ final class FormController
             $errors['phone'] = t('Please enter a correct contact number, for example 7052 0350.');
         }
         $service = $v['service'] !== '' ? Services::liveById((int) $v['service']) : null;
-        if ($appointment) {
-            if ($v['location'] === '') {
-                $errors['location'] = t('Please enter the location of the work.');
-            }
-            if (!$service) {
-                $errors['service'] = t('Please choose a service.');
-            }
+        if ($v['location'] === '') {
+            $errors['location'] = t('Please enter the location of the work.');
+        }
+        // Everything else may stay empty, but a date or time that was given must make sense.
+        if ($v['date'] !== '') {
             $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $v['date']);
             if (!$d || $d->format('Y-m-d') !== $v['date']) {
                 $errors['date'] = t('Please choose a date.');
@@ -106,11 +102,11 @@ final class FormController
             } elseif ($d > new \DateTimeImmutable('+1 year')) {
                 $errors['date'] = t('Please choose a date within the next 12 months.');
             }
-            if ($v['time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v['time'])) {
-                $errors['time'] = t('Please choose a correct time.');
-            } elseif ($v['time'] !== '' && $v['date'] === date('Y-m-d') && $v['time'] <= date('H:i')) {
-                $errors['time'] = t('This time has passed. Please choose a later time.');
-            }
+        }
+        if ($v['time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v['time'])) {
+            $errors['time'] = t('Please choose a correct time.');
+        } elseif ($v['time'] !== '' && $v['date'] === date('Y-m-d') && $v['time'] <= date('H:i')) {
+            $errors['time'] = t('This time has passed. Please choose a later time.');
         }
         if (!$errors) {
             $since = date('Y-m-d H:i:s', time() - self::MINUTES * 60);
@@ -120,37 +116,39 @@ final class FormController
             }
         }
         if ($errors) {
-            Session::set('form_state', ['form' => $form, 'errors' => $errors, 'old' => $v]);
-            redirect($from . '#form-' . $form);
+            Session::set('form_state', ['form' => 'appointment', 'errors' => $errors, 'old' => $v]);
+            redirect($from . '#form-appointment');
         }
 
         DB::insert('rate_limits', ['bucket' => 'form', 'ip_hash' => ip_hash(), 'created_at' => now()]);
         $name = $service['name_en'] ?? '';
-        $row = ['name' => $v['name'], 'phone' => $v['phone'], 'location' => $v['location'], 'service_id' => $service['id'] ?? null, 'service_name' => $name,
-            'message' => $v['message'], 'source_url' => $from, 'created_at' => now()];
-        $table = $appointment ? 'appointments' : 'enquiries';
-        $id = DB::insert($table, $row + ($appointment ? ['preferred_date' => $v['date'], 'preferred_time' => $v['time']] : ['form' => $form]));
+        // Until the update of the database has run, it refuses an appointment without a date, and the request would be lost.
+        if ($v['date'] === '' && Migrator::pending()) {
+            Migrator::run();
+        }
+        $id = DB::insert('appointments', ['name' => $v['name'], 'phone' => $v['phone'], 'location' => $v['location'], 'service_id' => $service['id'] ?? null, 'service_name' => $name,
+            'message' => $v['message'], 'source_url' => $from, 'created_at' => now(), 'preferred_date' => $v['date'] !== '' ? $v['date'] : null, 'preferred_time' => $v['time']]);
 
         $lines = array_filter([
-            'Name' => $v['name'], 'Contact number' => $v['phone'], 'Location' => $v['location'], ($appointment ? 'Service' : 'Work type') => $name,
-            'Preferred date' => $appointment ? date('l j F Y', (int) strtotime($v['date'])) : '', 'Preferred time' => $appointment && $v['time'] !== '' ? date('g:i a', (int) strtotime($v['time'])) : '',
+            'Name' => $v['name'], 'Contact number' => $v['phone'], 'Location' => $v['location'], 'Service' => $name,
+            'Preferred date' => $v['date'] !== '' ? date('l j F Y', (int) strtotime($v['date'])) : '', 'Preferred time' => $v['time'] !== '' ? date('g:i a', (int) strtotime($v['time'])) : '',
             'Message' => $v['message'], 'Website language' => Lang::ar() ? 'Arabic' : '',
         ], static fn($x) => $x !== '');
         $text = implode("\n", array_map(static fn($k, $x) => "$k: $x", array_keys($lines), $lines));
         // The visitor sends this one, so it is in the language of the visitor.
         unset($lines['Website language']);
-        $lines = array_replace($lines, $service ? [($appointment ? 'Service' : 'Work type') => $service['title']] : [], Lang::ar() && $appointment ? ['Preferred date' => $v['date']] + ($v['time'] !== '' ? ['Preferred time' => $v['time']] : []) : []);
-        $wa = '*' . t($appointment ? 'Appointment request' : 'Quotation request') . "*\n" . implode("\n", array_map(static fn($k, $x) => '*' . t($k) . ":* $x", array_keys($lines), $lines));
-        Session::set('thanks', ['type' => $form, 'name' => $v['name'], 'whatsapp' => $wa]);
+        $lines = array_replace($lines, $service ? ['Service' => $service['title']] : [], Lang::ar() ? array_filter(['Preferred date' => $v['date'], 'Preferred time' => $v['time']], static fn($x) => $x !== '') : []);
+        $wa = '*' . t('Appointment request') . "*\n" . implode("\n", array_map(static fn($k, $x) => '*' . t($k) . ":* $x", array_keys($lines), $lines));
+        Session::set('thanks', ['type' => 'appointment', 'name' => $v['name'], 'whatsapp' => $wa]);
 
-        $event = [$appointment ? 'appointment' : 'enquiry', array_filter(['service' => $name, 'form_type' => $form]), bin2hex(random_bytes(12))];
+        $event = ['appointment', array_filter(['service' => $name, 'form_type' => 'appointment']), bin2hex(random_bytes(12))];
         Session::set('track', $event);
 
-        $subject = ($appointment ? 'New appointment request' : 'New enquiry') . ' from ' . $v['name'] . ($name !== '' ? " - $name" : '');
-        $body = "$subject\n\n$text\n\nSent from: " . abs_url($from) . "\nTime: " . date('j M Y, g:i a') . "\n\nOpen it in admin: " . abs_url('/admin/' . ($appointment ? 'appointments' : 'enquiries') . '/view/' . $id);
+        $subject = 'New appointment request from ' . $v['name'] . ($name !== '' ? " - $name" : '');
+        $body = "$subject\n\n$text\n\nSent from: " . abs_url($from) . "\nTime: " . date('j M Y, g:i a') . "\n\nOpen it in admin: " . abs_url('/admin/appointments/view/' . $id);
         session_write_close();
         if (Mailer::send(setting('notify_email'), $subject, $body)) {
-            DB::update($table, ['email_sent' => 1], $id);
+            DB::update('appointments', ['email_sent' => 1], $id);
         }
         Tracking::server($event[0], $event[2], abs_url($from), ['content_name' => $name]);
         redirect(Lang::path('/thank-you'));

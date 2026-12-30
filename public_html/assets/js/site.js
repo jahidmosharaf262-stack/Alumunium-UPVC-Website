@@ -89,10 +89,12 @@
   const problem = (f) => {
     // Phones with an Arabic keyboard can type the digits as ٠١٢٣ or ۰۱۲۳
     const v = f.value.trim().replace(/[٠-٩۰-۹]/g, (c) => c.charCodeAt(0) & 15);
-    if (f.required && !v) return { name: 'Please enter your name.', phone: 'Please enter your contact number.', location: 'Please enter the location of the work.', service: 'Please choose a service.', date: 'Please choose a date.' }[f.name] || 'Please fill in this box.';
+    if (f.required && !v) return { name: 'Please enter your name.', phone: 'Please enter your contact number.', location: 'Please enter the location of the work.' }[f.name] || 'Please fill in this box.';
+    // A date or time that is only half filled in arrives as empty
+    if (f.validity.badInput) return f.name === 'time' ? 'Please choose a correct time.' : 'Please choose a date.';
     if (f.name === 'name' && v.length < 2) return 'Please enter your name.';
     if (f.name === 'phone') { const d = v.replace(/\D/g, '').length; if (d < 7 || d > 15 || /[^\d\s+().-]/.test(v)) return 'Please enter a correct contact number, for example 7052 0350.'; }
-    if (f.name === 'date' && f.min && v < f.min) return 'This date has passed. Please choose today or a later day.';
+    if (f.name === 'date' && v && f.min && v < f.min) return 'This date has passed. Please choose today or a later day.';
     if (f.name === 'date' && f.max && v > f.max) return 'Please choose a date within the next 12 months.';
     if (f.name === 'time' && v) { const [day, now] = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Qatar' }).split(' '); if (f.form.elements.date?.value === day && v <= now.slice(0, 5)) return 'This time has passed. Please choose a later time.'; }
     return '';
