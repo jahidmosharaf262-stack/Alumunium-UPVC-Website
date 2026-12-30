@@ -4,7 +4,7 @@ Website for Qatar Metal Glass: aluminium, UPVC and glass work in Doha, Qatar.
 
 - PHP 8 and MySQL, with no framework and no build step
 - Plain CSS and JavaScript
-- Admin panel for text, photos, slides, colours, menus and enquiries
+- Admin panel for text, photos, slides, colours, menus and appointments
 
 ## Folders
 

@@ -130,11 +130,11 @@ final class AdminController
         ]);
     }
 
-    /** Enquiries and appointments of the last 14 days. @return array<string,int> */
+    /** Appointments of the last 14 days, the same requests that the cards above count. @return array<string,int> */
     private static function days(): array
     {
         $from = date('Y-m-d', strtotime('-13 days'));
-        $n = array_column(DB::all('SELECT DATE(created_at) AS d, COUNT(*) AS n FROM (SELECT created_at FROM enquiries WHERE deleted_at IS NULL AND created_at>=? UNION ALL SELECT created_at FROM appointments WHERE deleted_at IS NULL AND created_at>=?) x GROUP BY d', [$from, $from]), 'n', 'd');
+        $n = array_column(DB::all('SELECT DATE(created_at) AS d, COUNT(*) AS n FROM appointments WHERE deleted_at IS NULL AND created_at>=? GROUP BY d', [$from]), 'n', 'd');
         $out = [];
         for ($i = 13; $i >= 0; $i--) {
             $d = date('Y-m-d', strtotime("-$i days"));

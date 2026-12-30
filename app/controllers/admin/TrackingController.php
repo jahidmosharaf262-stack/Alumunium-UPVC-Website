@@ -14,7 +14,7 @@ final class TrackingController
     public const CARDS = [
         'pixel' => ['Meta Pixel', 'Shows Facebook and Instagram ads who visits your website and who becomes a customer.', 'pixel', 'blue', 'Meta Events Manager > Data sources > your pixel > Settings > Dataset ID.', [
             'pixel_id' => ['text', 'Meta Pixel ID', ['max' => 30, 'hint' => 'Numbers only, for example 123456789012345.']]]],
-        'capi' => ['Conversions API (CAPI)', 'Your server tells Meta about new enquiries, appointments and clicks, also when the browser blocks the pixel. Nothing is counted twice.', 'server', 'indigo', 'Meta Events Manager > your pixel > Settings > Conversions API > Generate access token. It uses the Pixel ID above.', [
+        'capi' => ['Conversions API (CAPI)', 'Your server tells Meta about new requests and clicks, also when the browser blocks the pixel. Nothing is counted twice.', 'server', 'indigo', 'Meta Events Manager > your pixel > Settings > Conversions API > Generate access token. It uses the Pixel ID above.', [
             'capi_token' => ['password', 'Access token', ['max' => 500, 'hint' => 'Saved in coded form and never shown again. Do not send it to anyone.']]]],
         'tiktok' => ['TikTok Pixel', 'Shows TikTok ads who visits your website and who becomes a customer.', 'play', 'pink', 'TikTok Ads Manager > Tools > Events > your web pixel. The Pixel ID is under its name.', [
             'tiktok_id' => ['text', 'TikTok Pixel ID', ['max' => 30, 'hint' => 'About 20 capital letters and numbers.']]]],

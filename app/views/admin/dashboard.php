@@ -3,7 +3,7 @@ use App\Core\Auth;
 $h = (int) date('G');
 $who = (string) Auth::user()['name'];
 $cards = [['orange', 'calendar', $pending, 'appointments to confirm', '/admin/appointments?status=Pending'], ['green', 'check', $confirmed, 'confirmed appointments', '/admin/appointments?status=Confirmed'],
-    ['purple', 'chart', $month, 'requests this month', '/admin/appointments'], ['blue', 'users', $total, 'requests in total', '/admin/appointments']];
+    ['purple', 'chart', $month, 'requests this month', '/admin/appointments?received=month'], ['blue', 'users', $total, 'requests in total', '/admin/appointments']];
 $quick = [['blue', 'bill', 'New quotation', '/admin/quotations/new'], ['pink', 'camera', 'Change logo or pictures', '/admin/pictures'], ['purple', 'image', 'Add gallery photos', '/admin/gallery'], ['amber', 'tools', 'Edit services', '/admin/services'], ['indigo', 'slides', 'Edit hero slides', '/admin/slides'], ...(Auth::isAdmin() ? [['rose', 'chart', 'Tags & tracking', '/admin/tracking'], ['teal', 'phone', 'Phone and contact details', '/admin/settings']] : [])];
 $max = max(1, ...array_values($days));
 $sum = array_sum($days);

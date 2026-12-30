@@ -177,7 +177,7 @@ In the gallery, use only photos of your own work.
 4. Log in at `/admin` as an Admin. The database updates itself.
 5. Delete the zip from the server.
 
-Your text, photos, enquiries and passwords stay as they are.
+Your text, photos, appointments and passwords stay as they are.
 
 ---
 

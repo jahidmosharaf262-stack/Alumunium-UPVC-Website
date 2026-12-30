@@ -44,7 +44,6 @@ return [
     'event_page' => '1',
     'event_service' => '1',
     'event_gallery' => '1',
-    'event_enquiry' => '1',
     'event_appointment' => '1',
     'event_whatsapp' => '1',
     'event_call' => '1',
