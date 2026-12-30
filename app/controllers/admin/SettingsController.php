@@ -31,7 +31,7 @@ final class SettingsController
             'map_url' => ['textarea', 'Google Map', ['max' => 2000, 'hint' => 'In Google Maps choose Share, then "Embed a map", and paste the code here. Leave empty to hide the map.']],
         ],
         'Email notifications' => [
-            'notify_email' => ['text', 'Send new enquiries to', ['req' => true, 'max' => 190]],
+            'notify_email' => ['text', 'Send new requests to', ['req' => true, 'max' => 190]],
             'mail_from' => ['text', 'Send from', ['max' => 190, 'hint' => 'An email address on your own domain, for example info@qatarmetalglass.com.']],
             'smtp_host' => ['text', 'SMTP host', ['max' => 190, 'hint' => 'For Hostinger email: smtp.hostinger.com. Leave empty to use the simple mail of the server.']],
             'smtp_port' => ['text', 'SMTP port', ['max' => 5]],

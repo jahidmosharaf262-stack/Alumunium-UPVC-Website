@@ -18,8 +18,7 @@ final class Tracking
         'page' => ['Page view', 'Every time a page is opened', 'page_view', 'PageView', false, 'Pageview'],
         'service' => ['Service page viewed', 'A visitor opens the page of one service', 'view_service', 'ViewContent', false, 'ViewContent'],
         'gallery' => ['Work photo opened', 'A visitor opens a large photo of your finished work', 'view_project', 'ViewContent', false, 'ViewContent'],
-        'enquiry' => ['Enquiry form sent', 'The most important one: a new customer request', 'generate_lead', 'Lead', true, 'SubmitForm'],
-        'appointment' => ['Appointment booked', 'The appointment form was sent', 'book_appointment', 'Schedule', true, 'Schedule'],
+        'appointment' => ['Appointment form sent', 'The most important one: a new customer request', 'generate_lead', 'Lead', true, 'SubmitForm'],
         'whatsapp' => ['WhatsApp button clicked', 'Any WhatsApp button or link', 'whatsapp_click', 'Contact', true, 'Contact'],
         'call' => ['Call button clicked', 'Any phone number or call button', 'call_click', 'Contact', true, 'Contact'],
         'email' => ['Email address clicked', 'The email link in the header, footer or contact page', 'email_click', 'Contact', true, 'Contact'],
@@ -47,7 +46,7 @@ final class Tracking
         'page_language' => 'Language of the page: en or ar',
         'service' => 'English name of the service, on service pages and in form events',
         'project' => 'English caption of the work photo, in view_project',
-        'form_type' => 'Which form was sent: short, enquiry or appointment',
+        'form_type' => 'Which form was sent: always appointment, the only form of the website',
         'search_term' => 'What the visitor searched for',
         'event_id' => 'A number for each form or click. Use it as the event ID of a Meta tag, so that the Conversions API is not counted twice',
     ];

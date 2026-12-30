@@ -34,7 +34,7 @@ final class LeadController
     private function filter(): array
     {
         $get = static fn(string $k) => trim(is_string($_GET[$k] ?? null) ? $_GET[$k] : '');
-        $f = ['q' => $get('q'), 'status' => $get('status'), 'service' => $get('service'), 'from' => $get('from'), 'to' => $get('to')];
+        $f = ['q' => $get('q'), 'status' => $get('status'), 'service' => $get('service'), 'received' => $get('received') === 'month' ? 'month' : '', 'from' => $get('from'), 'to' => $get('to')];
         $w = ['deleted_at IS NULL'];
         $p = [];
         if ($f['q'] !== '') {
@@ -48,6 +48,10 @@ final class LeadController
         if ($f['service'] !== '') {
             $w[] = 'service_name=?';
             $p[] = $f['service'];
+        }
+        if ($f['received'] !== '') {
+            $w[] = 'created_at>=?';
+            $p[] = date('Y-m-01');
         }
         $col = $this->t === 'appointments' ? 'COALESCE(preferred_date, DATE(created_at))' : 'DATE(created_at)';
         foreach (['from' => '>=', 'to' => '<='] as $k => $op) {
